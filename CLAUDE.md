@@ -6,7 +6,8 @@
 
 | 분류            | 기술                                                             |
 | --------------- | ---------------------------------------------------------------- |
-| Framework       | Next.js 14 (App Router)                                          |
+| Framework       | Next.js 15 (App Router)                                          |
+| UI Library      | React 19                                                          |
 | Language        | TypeScript                                                       |
 | Styling         | Tailwind CSS                                                     |
 | Package Manager | pnpm (preinstall 훅으로 강제 적용)                               |
