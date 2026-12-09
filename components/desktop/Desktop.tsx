@@ -8,6 +8,8 @@ import { useWindowHistory } from "@/hooks/useWindowHistory";
 import { WindowProvider, useWindowContext } from "@/components/contexts/windowContext";
 import { usePathname } from "next/navigation";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useScreenSaver } from "@/hooks/useScreenSaver";
 import { useIconPositions } from "@/hooks/useIconPositions";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useVisibleWindowConfigs } from "@/hooks/useVisibleWindowConfigs";
@@ -18,6 +20,11 @@ import DesktopContextMenu from "./DesktopContextMenu";
 import Window from "./Window";
 import Taskbar from "./Taskbar";
 import SpaceBackground from "./SpaceBackground";
+import CrtOverlay from "./CrtOverlay";
+import WindowTransitionOverlay, { recordWindowLaunch } from "./WindowTransitionOverlay";
+
+const WARP_DESKTOP_MS = 900;
+const WARP_MOBILE_MS = 400;
 
 // id별 nodeRef를 Record로 관리
 const iconNodeRefs: Record<string, RefObject<HTMLDivElement | null>> = Object.fromEntries(
@@ -62,6 +69,26 @@ function DesktopContent() {
   const [contextMenuPos, setContextMenuPos] = useState<{ x: number; y: number } | null>(null);
   const [liveDragPos, setLiveDragPos] = useState<{ id: string; x: number; y: number } | null>(null);
   const { isMobile } = useBreakpoint();
+  const reducedMotion = useReducedMotion();
+  const screenSaverActive = useScreenSaver(isBootComplete && !isMobile && !reducedMotion);
+  const warpStrengthRef = useRef(0);
+  useEffect(function syncScreenSaverWarp() {
+    warpStrengthRef.current = screenSaverActive ? 1 : 0;
+  }, [screenSaverActive]);
+  const warpTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(function clearWarpTimer() {
+    return () => {
+      if (warpTimerRef.current) clearTimeout(warpTimerRef.current);
+    };
+  }, []);
+  const startWarp = () => {
+    if (reducedMotion) return;
+    if (warpTimerRef.current) clearTimeout(warpTimerRef.current);
+    warpStrengthRef.current = 1;
+    warpTimerRef.current = setTimeout(() => {
+      warpStrengthRef.current = 0;
+    }, isMobile ? WARP_MOBILE_MS : WARP_DESKTOP_MS);
+  };
   const { getPosition, updatePosition, resetPositions, isReady, windowHeight } = useIconPositions();
   useKeyboardShortcuts();
   // 아이콘 id별 드래그 발생 여부 추적 (re-render 없이 관리)
@@ -86,7 +113,8 @@ function DesktopContent() {
         }}
       >
         {/* 우주 배경 — 최하단 레이어 */}
-        <SpaceBackground />
+        <SpaceBackground warpStrengthRef={warpStrengthRef} />
+        <div className={`absolute inset-0 transition-opacity duration-500 ${screenSaverActive ? "opacity-0 pointer-events-none" : "opacity-100"}`} inert={screenSaverActive}>
         {/* 모바일: 기존 중앙 그리드 레이아웃 유지 */}
         {isMobile && (
           <div className="absolute inset-0 flex flex-wrap justify-center content-start gap-6 pt-10 px-6">
@@ -95,7 +123,10 @@ function DesktopContent() {
                 key={cfg.id}
                 icon={cfg.icon}
                 label={cfg.label}
-                onDoubleClick={() => openWindow({ ...cfg, content: cfg.content })}
+                onDoubleClick={(element) => {
+                  if (!windows.some((win) => win.id === cfg.id)) recordWindowLaunch(element);
+                  openWindow({ ...cfg, content: cfg.content });
+                }}
               />
             ))}
           </div>
@@ -131,8 +162,9 @@ function DesktopContent() {
                     <DesktopIcon
                       icon={cfg.icon}
                       label={cfg.label}
-                      onDoubleClick={() => {
+                      onDoubleClick={(element) => {
                         if (!draggedRef.current.has(cfg.id)) {
+                          if (!windows.some((win) => win.id === cfg.id)) recordWindowLaunch(element);
                           openWindow({ ...cfg, content: cfg.content });
                         }
                         draggedRef.current.delete(cfg.id);
@@ -164,12 +196,18 @@ function DesktopContent() {
           .map((w) => (
             <Window key={w.id} window={w} />
           ))}
+        </div>
       </div>
 
       {/* Taskbar */}
-      <Taskbar />
+      <div className={`transition-opacity duration-500 ${screenSaverActive ? "opacity-0 pointer-events-none" : "opacity-100"}`} inert={screenSaverActive}>
+        <Taskbar />
+      </div>
+      <WindowTransitionOverlay isBootComplete={isBootComplete} />
+      {screenSaverActive && <div className="fixed inset-0 z-[9999]" aria-hidden="true" />}
 
-      {!isBootComplete && <BootScreen onComplete={() => setIsBootComplete(true)} />}
+      {!isBootComplete && <BootScreen onComplete={() => setIsBootComplete(true)} onWarp={startWarp} />}
+      <CrtOverlay isMobile={isMobile} />
     </div>
   );
 }

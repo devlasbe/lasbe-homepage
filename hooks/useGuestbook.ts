@@ -4,8 +4,6 @@ import { useCallback, useState } from "react";
 import { guestbookService } from "@/services/guestbookService";
 import type { GuestbookEntryType } from "@/services/guestbookService";
 
-export type { GuestbookEntryType };
-
 export function useGuestbook() {
   const [entries, setEntries] = useState<GuestbookEntryType[]>([]);
   const [isLoading, setIsLoading] = useState(false);

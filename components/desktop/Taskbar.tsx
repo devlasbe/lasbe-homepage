@@ -72,6 +72,7 @@ export default function Taskbar() {
             return (
               <button
                 key={win.id}
+                data-taskbar-window-id={win.id}
                 className={`flex items-center gap-1 px-2 h-8 text-system-ui max-w-[140px] min-w-[80px] truncate flex-shrink-0 ${
                   isActive ? "win95-sunken" : "win95-raised"
                 } bg-gray-300`}

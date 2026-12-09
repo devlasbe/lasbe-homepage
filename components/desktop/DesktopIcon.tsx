@@ -6,7 +6,7 @@ import type { ComponentType, SVGProps } from "react";
 type DesktopIconPropsType = {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   label: string;
-  onDoubleClick: () => void;
+  onDoubleClick: (element: HTMLElement) => void;
 };
 
 export default function DesktopIcon({ icon: IconComponent, label, onDoubleClick }: DesktopIconPropsType) {
@@ -16,9 +16,9 @@ export default function DesktopIcon({ icon: IconComponent, label, onDoubleClick 
     setSelected(true);
   };
 
-  const handleDoubleClick = () => {
+  const handleDoubleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     setSelected(false);
-    onDoubleClick();
+    onDoubleClick(event.currentTarget);
   };
 
   const handleBlur = () => {
@@ -26,9 +26,9 @@ export default function DesktopIcon({ icon: IconComponent, label, onDoubleClick 
   };
 
   // 모바일: 단일 탭으로 바로 열기 (더블탭 불필요)
-  const handleTouchEnd = (e: React.TouchEvent) => {
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
     e.preventDefault();
-    onDoubleClick();
+    onDoubleClick(e.currentTarget);
   };
 
   return (
@@ -40,8 +40,9 @@ export default function DesktopIcon({ icon: IconComponent, label, onDoubleClick 
       onTouchEnd={handleTouchEnd}
       onBlur={handleBlur}
     >
-      <div className={`p-1 ${selected ? "bg-blue-900 opacity-80" : ""}`}>
+      <div className="relative p-1">
         <IconComponent style={{ width: 32, height: 32, display: "block" }} />
+        {selected && <span aria-hidden="true" className="desktop-icon-selection pointer-events-none absolute inset-1" />}
       </div>
       <span
         className={`text-center text-white text-system-ui leading-tight whitespace-nowrap px-0.5 ${
