@@ -16,9 +16,7 @@ function replaceUrlWithTopWindow(windows: WindowType[]) {
 }
 
 export function useWindowHistory() {
-  const { windows, setWindows } = useWindowContext();
-  const windowsRef = useRef(windows);
-  windowsRef.current = windows;
+  const { windows, windowsRef, setWindows } = useWindowContext();
   // 뒤로 가기로 닫은 창 id. 마지막 원소가 앞으로 가기 때 먼저 다시 열 창이다
   const closedByBackRef = useRef<string[]>([]);
   // 빈 칸을 건너뛰려고 history.back()을 부른 상태. 다음 popstate는 칸 번호와 상관없이 뒤로 가기다
@@ -38,7 +36,6 @@ export function useWindowHistory() {
 
   useEffect(function listenForWindowHistory() {
     const applyWindows = (nextWindows: WindowType[]) => {
-      windowsRef.current = nextWindows;
       setWindows(nextWindows);
     };
 
@@ -99,11 +96,11 @@ export function useWindowHistory() {
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
-  }, [setWindows]);
+  }, [setWindows, windowsRef]);
 
   useEffect(function syncUrlWithTopWindow() {
     replaceUrlWithTopWindow(windowsRef.current);
-  }, [topWindowId]);
+  }, [topWindowId, windowsRef]);
 
   useEffect(function syncDocumentTitleWithTopWindow() {
     const title = topWindowTitle ? SEO.TITLE_TEMPLATE.replace("%s", topWindowTitle) : SEO.SITE_TITLE;

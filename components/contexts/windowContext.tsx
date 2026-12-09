@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useCallback, useContext, useRef, useState } from "react";
 import type { ComponentType, SVGProps } from "react";
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
@@ -31,6 +31,7 @@ export type OpenWindowConfigType = {
 
 type WindowContextType = {
   windows: WindowType[];
+  windowsRef: React.RefObject<WindowType[]>;
   setWindows: React.Dispatch<React.SetStateAction<WindowType[]>>;
 };
 
@@ -43,6 +44,12 @@ export function useWindowContext() {
 }
 
 export function WindowProvider({ children, initialWindows }: { children: React.ReactNode; initialWindows: WindowType[] }) {
-  const [windows, setWindows] = useState<WindowType[]>(initialWindows);
-  return <WindowContext.Provider value={{ windows, setWindows }}>{children}</WindowContext.Provider>;
+  const [windows, setWindowsState] = useState<WindowType[]>(initialWindows);
+  const windowsRef = useRef(initialWindows);
+  const setWindows = useCallback<React.Dispatch<React.SetStateAction<WindowType[]>>>((action) => {
+    const nextWindows = typeof action === "function" ? action(windowsRef.current) : action;
+    windowsRef.current = nextWindows;
+    setWindowsState(nextWindows);
+  }, []);
+  return <WindowContext.Provider value={{ windows, windowsRef, setWindows }}>{children}</WindowContext.Provider>;
 }

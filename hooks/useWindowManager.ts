@@ -99,7 +99,7 @@ export function getViewport(): SizeType {
 }
 
 export const useWindowManager = () => {
-  const { windows, setWindows } = useWindowContext();
+  const { windows, windowsRef, setWindows } = useWindowContext();
 
   const focusWindow = useCallback(
     (id: string) => {
@@ -115,7 +115,7 @@ export const useWindowManager = () => {
   const openWindow = useCallback(
     (config: OpenWindowConfigType) => {
       analytics.track("window_open", { window_id: config.id, window_name: config.title });
-      const existing = windows.find((win) => win.id === config.id);
+      const existing = windowsRef.current.find((win) => win.id === config.id);
       if (existing) {
         setWindows((prev) => {
           const maxZ = getMaxZIndex(prev);
@@ -137,7 +137,7 @@ export const useWindowManager = () => {
         return updated;
       });
     },
-    [windows, setWindows]
+    [windowsRef, setWindows]
   );
 
   const closeWindow = useCallback(
