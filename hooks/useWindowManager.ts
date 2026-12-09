@@ -69,7 +69,7 @@ function compareStacking(left: WindowType, right: WindowType) {
  * 뒤로 가기는 historyIdx가 큰 창부터 닫으므로, 맨 위 창이 가장 큰 번호를 가져야 맨 위부터 닫힌다.
  * 번호 집합은 그대로 두고 주인만 바꾸므로 "지금 칸 번호 = 열린 창의 최대 historyIdx" 규칙은 유지된다.
  */
-export function rankHistoryIdx(windows: WindowType[]): WindowType[] {
+function rankHistoryIdx(windows: WindowType[]): WindowType[] {
   const historyWindows = windows.filter((win) => win.historyIdx > 0);
   const historyIdxList = historyWindows.map((win) => win.historyIdx).sort((left, right) => left - right);
   const stackedWindows = [...historyWindows].sort(compareStacking);

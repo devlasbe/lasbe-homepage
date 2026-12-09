@@ -9,7 +9,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html, html a, html button, html .cursor-pointer, html .cursor-default, html .icon, html .win95-btn {
+  html, html a, html button, html .cursor-pointer, html .cursor-default, html .win95-btn {
     cursor: url(/cursors/arrow.png) 1 1, auto;
   }
 
@@ -19,7 +19,7 @@
 
   html.window-opening, html.window-opening a, html.window-opening button,
   html.window-opening .cursor-pointer, html.window-opening .cursor-default,
-  html.window-opening .icon, html.window-opening .win95-btn {
+  html.window-opening .win95-btn {
     cursor: url(/cursors/hourglass.png) 15 15, wait;
   }
 }
@@ -104,39 +104,6 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-.icon {
-  cursor: pointer;
-  transition: 1s;
-}
-.icon:hover {
-  animation: 1s icon-keyframe infinite;
-}
-
-@keyframes icon-keyframe {
-  0% {
-    transform: rotate(-5deg);
-  }
-  10% {
-    transform: rotate(5deg);
-  }
-  20% {
-    transform: rotate(-5deg);
-  }
-  30% {
-    transform: rotate(5deg);
-  }
-  40% {
-    transform: rotate(-5deg);
-  }
-  50% {
-    transform: rotate(5deg);
-  }
-  60%,
-  100% {
-    transform: rotate(0);
-  }
-}
-
 /** Win95 Bevel Utilities **/
 .win95-raised {
   border-top: 2px solid #ffffff;
@@ -191,14 +158,6 @@ button.win95-raised:active {
       font-size: 1.125rem;
       line-height: 1.75rem;
     }
-    .text-system-ui-lg {
-      font-size: 1.25rem;
-      line-height: 1.75rem;
-    }
-    .text-system-desktop-icon {
-      font-size: 3rem;
-      line-height: 1;
-    }
   }
 }
 
@@ -239,22 +198,6 @@ button.win95-raised:active {
   top: 50%;
   margin-top: -10px;
   cursor: w-resize;
-}
-.react-resizable-handle-n {
-  top: 0;
-  left: 50%;
-  margin-left: -10px;
-  cursor: n-resize;
-}
-.react-resizable-handle-ne {
-  top: 0;
-  right: 0;
-  cursor: ne-resize;
-}
-.react-resizable-handle-nw {
-  top: 0;
-  left: 0;
-  cursor: nw-resize;
 }
 
 /** react-notion-x Overrides **/

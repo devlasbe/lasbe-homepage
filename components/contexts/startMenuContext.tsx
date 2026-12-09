@@ -7,7 +7,7 @@ type StartMenuContextType = {
   setIsStartMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
-export const StartMenuContext = createContext<StartMenuContextType | null>(null);
+const StartMenuContext = createContext<StartMenuContextType | null>(null);
 
 export function useStartMenuContext() {
   const ctx = useContext(StartMenuContext);

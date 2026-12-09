@@ -36,17 +36,12 @@ const config: Config = {
         "system-caption": ["0.75rem", { lineHeight: "1rem" }],
         "system-body": ["0.875rem", { lineHeight: "1.25rem" }],
         "system-heading": ["1rem", { lineHeight: "1.5rem" }],
-        "system-icon-md": ["1.5rem", { lineHeight: "2rem" }],
         "system-icon-lg": ["3rem", { lineHeight: "1" }],
         // OS Chrome — desktop base (mobile overrides in globals.css @layer utilities)
         "system-ui": ["1rem", { lineHeight: "1.5rem" }],
         "system-ui-md": ["1.125rem", { lineHeight: "1.75rem" }],
-        "system-ui-lg": ["1.375rem", { lineHeight: "1.75rem" }],
-        "system-desktop-icon": ["3.5rem", { lineHeight: "1" }],
       },
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
         blue: {
           500: "#1084d0",
           900: "#000080",

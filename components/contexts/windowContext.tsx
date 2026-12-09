@@ -34,7 +34,7 @@ type WindowContextType = {
   setWindows: React.Dispatch<React.SetStateAction<WindowType[]>>;
 };
 
-export const WindowContext = createContext<WindowContextType | null>(null);
+const WindowContext = createContext<WindowContextType | null>(null);
 
 export function useWindowContext() {
   const ctx = useContext(WindowContext);
