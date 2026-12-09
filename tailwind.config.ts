@@ -1,5 +1,9 @@
 import type { Config } from "tailwindcss";
 
+const CRT_POWER_DURATION_MS = 250;
+const CRT_FLICKER_DURATION_SECONDS = 7;
+const CRT_FLICKER_OPACITY = 0.012;
+
 const config: Config = {
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,6 +13,21 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      keyframes: {
+        "crt-power": {
+          "0%": { transform: "scaleY(0.002)" },
+          "35%": { transform: "scaleY(0.002)" },
+          "100%": { transform: "scaleY(1)", opacity: "0" },
+        },
+        "crt-flicker": {
+          "0%, 100%": { opacity: "0" },
+          "50%": { opacity: String(CRT_FLICKER_OPACITY) },
+        },
+      },
+      animation: {
+        "crt-power": `crt-power ${CRT_POWER_DURATION_MS}ms ease-out forwards`,
+        "crt-flicker": `crt-flicker ${CRT_FLICKER_DURATION_SECONDS}s ease-in-out infinite`,
+      },
       fontFamily: {
         main: ["var(--font-main)"],
       },

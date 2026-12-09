@@ -134,6 +134,7 @@ export default function Window({ window: win }: WindowPropsType) {
   if (win.state === "maximized") {
     return (
       <div
+        data-window-id={win.id}
         className="absolute top-0 left-0 right-0 bottom-12"
         style={{ zIndex: win.zIndex }}
         onMouseDown={() => focusWindow(win.id)}
@@ -157,6 +158,7 @@ export default function Window({ window: win }: WindowPropsType) {
     >
       <div
         ref={nodeRef}
+        data-window-id={win.id}
         className="absolute"
         style={{ zIndex: win.zIndex }}
         onMouseDown={() => focusWindow(win.id)}

@@ -1,10 +1,39 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { RefObject } from "react";
 import * as THREE from "three";
+import { useBreakpoint } from "@/hooks/useBreakpoint";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 // ── 배경 ──────────────────────────────────
+const MOBILE_STAR_RATIO = 0.45;
+const NEBULA_SCALE = 3.2;
+const NEBULA_WARP_STRENGTH = 0.8;
+const NEBULA_THRESHOLD = 0.52;
+const NEBULA_DENSITY_RANGE = 0.22;
+const NEBULA_HIGHLIGHT_THRESHOLD = 0.7;
+const NEBULA_PURPLE = [0.165, 0.039, 0.29];
+const NEBULA_TEAL = [0.039, 0.227, 0.29];
+const NEBULA_HIGHLIGHT = [0.14, 0.08, 0.16];
+const NEBULA_FLOW_SPEED = 0.008;
+const METEOR_INTERVAL_MIN = 5;
+const METEOR_INTERVAL_RANGE = 8;
+const METEOR_DURATION = 1.2;
+const METEOR_TAIL_LENGTH = 0.18;
+const METEOR_START_X_RANGE = 0.8;
+const METEOR_START_Y_MIN = 0.45;
+const METEOR_START_Y_RANGE = 0.4;
+const METEOR_TRAVEL_X = 1.4;
+const METEOR_TRAVEL_Y = 1.1;
+
 const BG_COLOR = 0x000510;
+const WARP_STAR_COUNT = 350;
+const WARP_SPEED = 1.5;
+const WARP_STREAK_LENGTH = 0.18;
+const WARP_DAMPING = 5;
+const WARP_DEPTH = 300;
+const WARP_MIN_SCALE = 0.05;
 
 // ── 렌더링 ────────────────────────────────
 const PIXEL_SCALE = 2; // half-resolution: CSS 픽셀 2× 업스케일
@@ -121,10 +150,16 @@ function randomColorsFromPalette(count: number, palette: number[]): Float32Array
   return colors;
 }
 
-export default function SpaceBackground() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+type SpaceBackgroundPropsType = {
+  warpStrengthRef: RefObject<number>;
+};
 
-  useEffect(() => {
+export default function SpaceBackground({ warpStrengthRef }: SpaceBackgroundPropsType) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { isMobile } = useBreakpoint();
+  const reducedMotion = useReducedMotion();
+
+  useEffect(function renderSpace() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -147,6 +182,80 @@ export default function SpaceBackground() {
     const camera = new THREE.PerspectiveCamera(CAMERA_FOV, w / h, CAMERA_NEAR, CAMERA_FAR);
     camera.position.z = CAMERA_Z;
 
+    const backgroundScene = new THREE.Scene();
+    const backgroundCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2);
+    backgroundCamera.position.z = 1;
+    const nebulaGeometry = new THREE.PlaneGeometry(2, 2);
+    const nebulaMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        time: { value: 0 },
+        aspect: { value: w / h },
+      },
+      vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position, 1.0); }`,
+      fragmentShader: `
+        varying vec2 vUv;
+        uniform float time;
+        uniform float aspect;
+        const float NEBULA_SCALE = ${NEBULA_SCALE};
+        const float WARP_STRENGTH = ${NEBULA_WARP_STRENGTH};
+        const float THRESHOLD = ${NEBULA_THRESHOLD};
+        const float DENSITY_RANGE = ${NEBULA_DENSITY_RANGE};
+        const float HIGHLIGHT_THRESHOLD = ${NEBULA_HIGHLIGHT_THRESHOLD};
+        const vec3 PURPLE = vec3(${NEBULA_PURPLE.join(", ")});
+        const vec3 TEAL = vec3(${NEBULA_TEAL.join(", ")});
+        const vec3 HIGHLIGHT = vec3(${NEBULA_HIGHLIGHT.join(", ")});
+        float hash(vec2 point) {
+          return fract(sin(dot(point, vec2(127.1, 311.7))) * 43758.5453);
+        }
+        float noise(vec2 point) {
+          vec2 cell = floor(point);
+          vec2 fraction = fract(point);
+          vec2 blend = fraction * fraction * fraction * (fraction * (fraction * 6.0 - 15.0) + 10.0);
+          float bottom = mix(hash(cell), hash(cell + vec2(1.0, 0.0)), blend.x);
+          float top = mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), blend.x);
+          return mix(bottom, top, blend.y);
+        }
+        float fbm(vec2 point) {
+          float value = 0.0;
+          float amplitude = 0.5;
+          for (int octave = 0; octave < 5; octave++) {
+            value += amplitude * noise(point);
+            point = point * 2.0 + vec2(13.1, 7.7);
+            amplitude *= 0.5;
+          }
+          return value / 0.96875;
+        }
+        void main() {
+          vec2 point = (vUv - 0.5) * vec2(aspect, 1.0) * NEBULA_SCALE;
+          point += vec2(time, time * 0.3);
+          vec2 warp = vec2(fbm(point + vec2(4.2, 1.3)), fbm(point + vec2(8.3, 2.8))) - 0.5;
+          vec2 cloudPoint = point + warp * WARP_STRENGTH;
+          float density = fbm(cloudPoint);
+          float cloud = smoothstep(THRESHOLD, THRESHOLD + DENSITY_RANGE, density);
+          float tint = smoothstep(0.3, 0.7, fbm(cloudPoint + vec2(5.2, 9.1)));
+          float highlight = smoothstep(HIGHLIGHT_THRESHOLD, 0.85, density);
+          vec3 color = vec3(0.0, 0.0015, 0.005) + cloud * mix(PURPLE, TEAL, tint);
+          color += highlight * HIGHLIGHT;
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `,
+      depthTest: false,
+      depthWrite: false,
+    });
+    backgroundScene.add(new THREE.Mesh(nebulaGeometry, nebulaMaterial));
+    const meteorGeometry = new THREE.BufferGeometry();
+    const meteorPositions = new THREE.BufferAttribute(new Float32Array(6), 3);
+    meteorGeometry.setAttribute("position", meteorPositions);
+    const meteorMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false });
+    const meteor = new THREE.Line(meteorGeometry, meteorMaterial);
+    meteor.frustumCulled = false;
+    backgroundScene.add(meteor);
+    let meteorWait = METEOR_INTERVAL_MIN + Math.random() * METEOR_INTERVAL_RANGE;
+    let meteorElapsed = 0;
+    let meteorX = 0;
+    let meteorY = 0;
+    renderer.autoClear = false;
+
     // --- 레이어별 Points 생성 ---
     const pointsObjects: THREE.Points[] = [];
     const materials: THREE.PointsMaterial[] = [];
@@ -158,8 +267,9 @@ export default function SpaceBackground() {
       textures.push(texture);
 
       const geometry = new THREE.BufferGeometry();
-      const positions = randomStarPositions(layer.count);
-      const colors = randomColorsFromPalette(layer.count, layer.palette);
+      const count = isMobile ? Math.floor(layer.count * MOBILE_STAR_RATIO) : layer.count;
+      const positions = randomStarPositions(count);
+      const colors = randomColorsFromPalette(count, layer.palette);
       geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
       geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
@@ -181,6 +291,21 @@ export default function SpaceBackground() {
       geometries.push(geometry);
     }
 
+    const warpGeometry = new THREE.BufferGeometry();
+    const warpCount = isMobile ? Math.floor(WARP_STAR_COUNT * MOBILE_STAR_RATIO) : WARP_STAR_COUNT;
+    const warpPositions = new Float32Array(warpCount * 6);
+    const warpSeeds = randomStarPositions(warpCount);
+    const warpProgress = new Float32Array(warpCount);
+    for (let index = 0; index < warpCount; index++) {
+      warpProgress[index] = Math.random();
+    }
+    const warpPositionAttribute = new THREE.BufferAttribute(warpPositions, 3);
+    warpGeometry.setAttribute("position", warpPositionAttribute);
+    const warpMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
+    const warpLines = new THREE.LineSegments(warpGeometry, warpMaterial);
+    scene.add(warpLines);
+    let warpIntensity = 0;
+
     // --- Twinkle 그룹 ---
     type TwinkleGroupType = {
       indices: number[];
@@ -192,7 +317,7 @@ export default function SpaceBackground() {
 
     for (let g = 0; g < TWINKLE_GROUP_COUNT; g++) {
       const layerIndex = g % LAYERS.length;
-      const count = LAYERS[layerIndex].count;
+      const count = geometries[layerIndex].getAttribute("position").count;
       const indices: number[] = [];
       for (let k = 0; k < TWINKLE_GROUP_SIZE; k++) {
         indices.push(Math.floor(Math.random() * count));
@@ -236,6 +361,7 @@ export default function SpaceBackground() {
       const newH = canvas.clientHeight;
       if (newW === 0 || newH === 0) return;
       renderer.setSize(Math.floor(newW / PIXEL_SCALE), Math.floor(newH / PIXEL_SCALE), false);
+      nebulaMaterial.uniforms.aspect.value = newW / newH;
       camera.aspect = newW / newH; // 시각적 비율은 CSS 크기 기준
       camera.updateProjectionMatrix();
     };
@@ -280,7 +406,7 @@ export default function SpaceBackground() {
       }
 
       // Twinkle: 특정 별의 밝기를 sin으로 진동
-      for (const group of twinkleGroups) {
+      for (const group of reducedMotion ? [] : twinkleGroups) {
         const opacity = 0.5 + 0.5 * Math.sin(elapsed * group.speed * Math.PI * 2 + group.phase);
         const posAttr = geometries[group.layerIndex].getAttribute("position") as THREE.BufferAttribute;
         const colorAttr = geometries[group.layerIndex].getAttribute("color") as THREE.BufferAttribute;
@@ -294,14 +420,63 @@ export default function SpaceBackground() {
         colorAttr.needsUpdate = true;
       }
 
+      const warpBlend = Math.min(1, delta * WARP_DAMPING);
+      warpIntensity += (warpStrengthRef.current - warpIntensity) * warpBlend;
+      warpMaterial.opacity = warpIntensity;
+      for (let index = 0; index < warpCount; index++) {
+        warpProgress[index] = (warpProgress[index] + delta * WARP_SPEED * warpIntensity) % 1;
+        const scale = WARP_MIN_SCALE + warpProgress[index];
+        const tailScale = Math.max(0, scale - WARP_STREAK_LENGTH * warpIntensity);
+        const x = warpSeeds[index * 3];
+        const y = warpSeeds[index * 3 + 1];
+        warpPositionAttribute.setXYZ(index * 2, x * tailScale, y * tailScale, WARP_DEPTH);
+        warpPositionAttribute.setXYZ(index * 2 + 1, x * scale, y * scale, WARP_DEPTH);
+      }
+      warpPositionAttribute.needsUpdate = true;
+
+      if (!reducedMotion) {
+        nebulaMaterial.uniforms.time.value = elapsed * NEBULA_FLOW_SPEED;
+        meteorWait -= delta;
+        if (meteorWait <= 0) {
+          if (meteorElapsed === 0) {
+            meteorX = -1 + Math.random() * METEOR_START_X_RANGE;
+            meteorY = METEOR_START_Y_MIN + Math.random() * METEOR_START_Y_RANGE;
+          }
+          meteorElapsed += delta;
+          const progress = Math.min(1, meteorElapsed / METEOR_DURATION);
+          const x = meteorX + progress * METEOR_TRAVEL_X;
+          const y = meteorY - progress * METEOR_TRAVEL_Y;
+          meteorPositions.setXYZ(0, x - METEOR_TAIL_LENGTH, y + METEOR_TAIL_LENGTH, 0);
+          meteorPositions.setXYZ(1, x, y, 0);
+          meteorPositions.needsUpdate = true;
+          meteorMaterial.opacity = Math.sin(progress * Math.PI);
+          if (progress === 1) {
+            meteorElapsed = 0;
+            meteorWait = METEOR_INTERVAL_MIN + Math.random() * METEOR_INTERVAL_RANGE;
+          }
+        }
+      }
+      renderer.clear();
+      renderer.render(backgroundScene, backgroundCamera);
+      renderer.clearDepth();
       renderer.render(scene, camera);
     };
 
-    animate();
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(animId);
+        return;
+      }
+      lastTime = performance.now();
+      animate();
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    if (!document.hidden) animate();
 
     // --- 정리 ---
     return () => {
       cancelAnimationFrame(animId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("deviceorientation", handleDeviceOrientation);
       resizeObserver.disconnect();
@@ -309,9 +484,15 @@ export default function SpaceBackground() {
       for (const geo of geometries) geo.dispose();
       for (const mat of materials) mat.dispose();
       for (const tex of textures) tex.dispose();
+      nebulaGeometry.dispose();
+      nebulaMaterial.dispose();
+      meteorGeometry.dispose();
+      meteorMaterial.dispose();
+      warpGeometry.dispose();
+      warpMaterial.dispose();
       renderer.dispose();
     };
-  }, []);
+  }, [isMobile, reducedMotion, warpStrengthRef]);
 
   return (
     <canvas

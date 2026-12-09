@@ -5,11 +5,12 @@ import { useStartMenuContext } from "@/components/contexts/startMenuContext";
 import { useWindowManager } from "@/hooks/useWindowManager";
 import type { WindowConfigType } from "@/constants/windowConfigs";
 import { useVisibleWindowConfigs } from "@/hooks/useVisibleWindowConfigs";
+import { recordWindowLaunch } from "./WindowTransitionOverlay";
 import { APP } from "@/constants/app";
 
 export default function StartMenu() {
   const { isStartMenuOpen: isOpen, setIsStartMenuOpen: setIsOpen } = useStartMenuContext();
-  const { openWindow } = useWindowManager();
+  const { windows, openWindow } = useWindowManager();
   const visibleConfigs = useVisibleWindowConfigs();
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -30,7 +31,8 @@ export default function StartMenu() {
 
   if (!isOpen) return null;
 
-  const handleItemClick = (cfg: WindowConfigType) => {
+  const handleItemClick = (cfg: WindowConfigType, element: HTMLElement) => {
+    if (!windows.some((win) => win.id === cfg.id)) recordWindowLaunch(element);
     openWindow({ ...cfg, content: cfg.content });
     setIsOpen(false);
   };
@@ -38,7 +40,7 @@ export default function StartMenu() {
   return (
     <div
       ref={menuRef}
-      className="absolute bottom-12 left-0 win95-raised bg-gray-300 flex shadow-lg"
+      className="start-menu-open absolute bottom-12 left-0 win95-raised bg-gray-300 flex shadow-lg"
       style={{ zIndex: 10000 }}
     >
       {/* Left sidebar - "Windows 95" vertical text */}
@@ -61,7 +63,7 @@ export default function StartMenu() {
           <button
             key={cfg.id}
             className="flex items-center gap-2 px-3 py-2 md:py-1.5 text-left text-system-body hover:bg-blue-900 hover:text-white active:bg-blue-900 active:text-white"
-            onClick={() => handleItemClick(cfg)}
+            onClick={(event) => handleItemClick(cfg, event.currentTarget)}
           >
             <cfg.icon style={{ width: 24, height: 24, display: "block", flexShrink: 0 }} />
             <span>{cfg.label}</span>
