@@ -10,11 +10,12 @@ const TRANSITION_MS = 220;
 const CENTER_SIZE = 16;
 const TASKBAR_HEIGHT = 48;
 const WAIT_CURSOR_MS = 300;
+const LAUNCH_RECT_MAX_AGE_MS = 500;
 
-let lastLaunchRect: DOMRect | null = null;
+let lastLaunch: { rect: DOMRect; recordedAt: number } | null = null;
 
 export function recordWindowLaunch(element: HTMLElement) {
-  lastLaunchRect = element.getBoundingClientRect();
+  lastLaunch = { rect: element.getBoundingClientRect(), recordedAt: performance.now() };
 }
 
 function getWindowRect(win: WindowType) {
@@ -33,7 +34,7 @@ function getCenterRect(rect: DOMRect) {
   return new DOMRect(rect.x + rect.width / 2 - CENTER_SIZE / 2, rect.y + rect.height / 2 - CENTER_SIZE / 2, CENTER_SIZE, CENTER_SIZE);
 }
 
-export default function WindowTransitionOverlay() {
+export default function WindowTransitionOverlay({ isBootComplete }: { isBootComplete: boolean }) {
   const { windows } = useWindowContext();
   const { isMobile } = useBreakpoint();
   const reducedMotion = useReducedMotion();
@@ -44,11 +45,12 @@ export default function WindowTransitionOverlay() {
   useLayoutEffect(function animateWindowTransitions() {
     const previous = previousWindows.current;
     previousWindows.current = windows;
-    const launchRect = lastLaunchRect;
-    lastLaunchRect = null;
+    const launch = lastLaunch;
+    lastLaunch = null;
+    const launchRect = launch && performance.now() - launch.recordedAt <= LAUNCH_RECT_MAX_AGE_MS ? launch.rect : null;
     const overlay = overlayRef.current;
     if (!overlay) return;
-    if (reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!isBootComplete || reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       overlay.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
       if (waitCursorTimer.current) clearTimeout(waitCursorTimer.current);
       document.documentElement.classList.remove("window-opening");
@@ -127,7 +129,7 @@ export default function WindowTransitionOverlay() {
         showOutline(from, getCenterRect(from));
       }
     }
-  }, [windows, isMobile, reducedMotion]);
+  }, [windows, isMobile, reducedMotion, isBootComplete]);
 
   useLayoutEffect(function clearOutlinesOnUnmount() {
     const overlay = overlayRef.current;

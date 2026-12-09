@@ -8,6 +8,8 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 // ── 배경 ──────────────────────────────────
 const MOBILE_STAR_RATIO = 0.45;
+const MOBILE_NEBULA_OCTAVES = 3;
+const DESKTOP_NEBULA_OCTAVES = 5;
 const NEBULA_SCALE = 3.2;
 const NEBULA_WARP_STRENGTH = 0.8;
 const NEBULA_THRESHOLD = 0.52;
@@ -34,6 +36,7 @@ const WARP_STREAK_LENGTH = 0.18;
 const WARP_DAMPING = 5;
 const WARP_DEPTH = 300;
 const WARP_MIN_SCALE = 0.05;
+const WARP_VISIBLE_THRESHOLD = 0.001;
 
 // ── 렌더링 ────────────────────────────────
 const PIXEL_SCALE = 2; // half-resolution: CSS 픽셀 2× 업스케일
@@ -218,7 +221,7 @@ export default function SpaceBackground({ warpStrengthRef }: SpaceBackgroundProp
         float fbm(vec2 point) {
           float value = 0.0;
           float amplitude = 0.5;
-          for (int octave = 0; octave < 5; octave++) {
+          for (int octave = 0; octave < ${isMobile ? MOBILE_NEBULA_OCTAVES : DESKTOP_NEBULA_OCTAVES}; octave++) {
             value += amplitude * noise(point);
             point = point * 2.0 + vec2(13.1, 7.7);
             amplitude *= 0.5;
@@ -423,16 +426,19 @@ export default function SpaceBackground({ warpStrengthRef }: SpaceBackgroundProp
       const warpBlend = Math.min(1, delta * WARP_DAMPING);
       warpIntensity += (warpStrengthRef.current - warpIntensity) * warpBlend;
       warpMaterial.opacity = warpIntensity;
-      for (let index = 0; index < warpCount; index++) {
-        warpProgress[index] = (warpProgress[index] + delta * WARP_SPEED * warpIntensity) % 1;
-        const scale = WARP_MIN_SCALE + warpProgress[index];
-        const tailScale = Math.max(0, scale - WARP_STREAK_LENGTH * warpIntensity);
-        const x = warpSeeds[index * 3];
-        const y = warpSeeds[index * 3 + 1];
-        warpPositionAttribute.setXYZ(index * 2, x * tailScale, y * tailScale, WARP_DEPTH);
-        warpPositionAttribute.setXYZ(index * 2 + 1, x * scale, y * scale, WARP_DEPTH);
+      warpLines.visible = warpIntensity > WARP_VISIBLE_THRESHOLD;
+      if (warpLines.visible) {
+        for (let index = 0; index < warpCount; index++) {
+          warpProgress[index] = (warpProgress[index] + delta * WARP_SPEED * warpIntensity) % 1;
+          const scale = WARP_MIN_SCALE + warpProgress[index];
+          const tailScale = Math.max(0, scale - WARP_STREAK_LENGTH * warpIntensity);
+          const x = warpSeeds[index * 3];
+          const y = warpSeeds[index * 3 + 1];
+          warpPositionAttribute.setXYZ(index * 2, x * tailScale, y * tailScale, WARP_DEPTH);
+          warpPositionAttribute.setXYZ(index * 2 + 1, x * scale, y * scale, WARP_DEPTH);
+        }
+        warpPositionAttribute.needsUpdate = true;
       }
-      warpPositionAttribute.needsUpdate = true;
 
       if (!reducedMotion) {
         nebulaMaterial.uniforms.time.value = elapsed * NEBULA_FLOW_SPEED;
@@ -467,6 +473,7 @@ export default function SpaceBackground({ warpStrengthRef }: SpaceBackgroundProp
         cancelAnimationFrame(animId);
         return;
       }
+      cancelAnimationFrame(animId);
       lastTime = performance.now();
       animate();
     };

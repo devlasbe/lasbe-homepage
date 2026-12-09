@@ -203,7 +203,7 @@ function DesktopContent() {
       <div className={`transition-opacity duration-500 ${screenSaverActive ? "opacity-0 pointer-events-none" : "opacity-100"}`} inert={screenSaverActive}>
         <Taskbar />
       </div>
-      <WindowTransitionOverlay />
+      <WindowTransitionOverlay isBootComplete={isBootComplete} />
       {screenSaverActive && <div className="fixed inset-0 z-[9999]" aria-hidden="true" />}
 
       {!isBootComplete && <BootScreen onComplete={() => setIsBootComplete(true)} onWarp={startWarp} />}

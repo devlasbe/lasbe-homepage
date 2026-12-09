@@ -1,12 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const IDLE_TIMEOUT_MS = 180_000;
 const ACTIVITY_EVENTS = ["mousemove", "pointerdown", "touchstart", "keydown", "wheel", "scroll"];
 
 export function useScreenSaver(enabled: boolean) {
   const [active, setActive] = useState(false);
+  const previousFocus = useRef<Element | null>(null);
+
+  useEffect(function restoreFocus() {
+    if (active) return;
+    const element = previousFocus.current;
+    previousFocus.current = null;
+    if (element instanceof HTMLElement && element.isConnected) element.focus();
+  }, [active]);
 
   useEffect(function trackIdleActivity() {
     if (!enabled) {
@@ -19,6 +27,7 @@ export function useScreenSaver(enabled: boolean) {
     const scheduleScreenSaver = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
+        previousFocus.current = document.activeElement;
         idle = true;
         setActive(true);
       }, IDLE_TIMEOUT_MS);
