@@ -226,7 +226,7 @@ export default function SpaceBackground({ warpStrengthRef }: SpaceBackgroundProp
           return value / 0.96875;
         }
         void main() {
-          vec2 point = (vUv - 0.5) * vec2(aspect, 1.0) * NEBULA_SCALE;
+          vec2 point = (vUv - 0.5) * vec2(aspect, 1.0) / min(aspect, 1.0) * NEBULA_SCALE;
           point += vec2(time, time * 0.3);
           vec2 warp = vec2(fbm(point + vec2(4.2, 1.3)), fbm(point + vec2(8.3, 2.8))) - 0.5;
           vec2 cloudPoint = point + warp * WARP_STRENGTH;
