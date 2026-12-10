@@ -46,7 +46,7 @@ export default function BlogWindow() {
               rel="noopener noreferrer"
               className="win95-raised bg-gray-300 px-4 py-1 text-system-body"
             >
-              새창으로 열기
+              새 창 열기
             </a>
           </div>
         )}

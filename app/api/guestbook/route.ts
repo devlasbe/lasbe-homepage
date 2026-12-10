@@ -46,7 +46,7 @@ export async function POST(
     };
 
     if (!name?.trim() || !password?.trim() || !comment?.trim()) {
-      return NextResponse.json({ error: "이름, 비밀번호, 댓글을 모두 입력해주세요." }, { status: 400 });
+      return NextResponse.json({ error: "이름, 비밀번호, 댓글을 모두 입력해 주세요." }, { status: 400 });
     }
 
     const passwordHash = createHash("sha256").update(password).digest("hex");
@@ -61,6 +61,6 @@ export async function POST(
     return NextResponse.json({ id: docRef.id, success: true });
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: "Failed to add guestbook entry" }, { status: 500 });
+    return NextResponse.json({ error: "방명록을 등록하지 못했습니다. 다시 시도해 주세요." }, { status: 500 });
   }
 }

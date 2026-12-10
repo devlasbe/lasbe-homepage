@@ -27,7 +27,7 @@ export default function SystemTray() {
 
   return (
     <div className="win95-sunken flex items-center gap-2 px-2 h-8 ml-auto text-system-caption">
-      <span className="hidden sm:flex items-center gap-1">
+      <span className="hidden sm:flex items-center gap-1" title="방문자 수">
         <span>👁</span>
         <span>
           {counts.today ?? "-"} / {counts.total ?? "-"}

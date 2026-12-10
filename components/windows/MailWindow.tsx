@@ -30,7 +30,7 @@ export default function MailWindow() {
         {sent && (
           <span className="flex items-center gap-1 text-system-body text-green-500">
             <Icon.Tick style={{ width: 14, height: 14, display: "block" }} />
-            메일 앱이 열렸습니다!
+            메일 앱이 열렸습니다.
           </span>
         )}
       </div>
@@ -38,7 +38,7 @@ export default function MailWindow() {
       {/* Header fields */}
       <div className="border-b-2 border-gray-500 flex-shrink-0">
         <div className="flex items-center px-2 py-1 border-b border-gray-200">
-          <span className="text-system-body w-20 shrink-0">받는사람:</span>
+          <span className="text-system-body w-20 shrink-0">받는 사람:</span>
           <span className="text-system-body text-blue-900">{email}</span>
         </div>
         <div className="flex items-center px-2 py-1 border-b border-gray-200">
@@ -52,7 +52,7 @@ export default function MailWindow() {
             className="flex-1 text-system-body bg-white win95-sunken px-1 py-0.5 outline-none"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            placeholder="제목을 입력하세요"
+            placeholder="제목을 입력해 주세요"
           />
         </div>
       </div>
@@ -76,7 +76,7 @@ export default function MailWindow() {
         className="flex-1 text-system-body bg-white win95-sunken p-2 outline-none resize-none"
         value={body}
         onChange={(e) => setBody(e.target.value)}
-        placeholder="메시지를 입력하세요..."
+        placeholder="메시지를 입력해 주세요"
       />
 
       <Win95StatusBar>

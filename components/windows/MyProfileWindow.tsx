@@ -49,10 +49,10 @@ export default function MyProfileWindow() {
           <p className="font-bold text-system-heading leading-tight">장성우</p>
           <p className="text-system-caption text-blue-900 font-bold mt-0.5">Frontend Developer</p>
           <p className="text-system-caption text-gray-700 mt-1 leading-snug">
-            React · React Native를 이용해 웹, 앱 개발을 합니다.
+            React와 React Native로 웹과 앱을 개발한다.
           </p>
           <p className="text-system-caption text-gray-700 mt-1 leading-snug">
-            서버 개발과 인프라에도 관심이 많으며, 경계 없는 개발자를 지향합니다.
+            서버 개발과 인프라에도 관심이 많다. 여러 분야에서 개발하는 것을 목표로 한다.
           </p>
         </div>
       </div>
@@ -114,7 +114,7 @@ export default function MyProfileWindow() {
       </div>
 
       <Win95StatusBar>
-        <span>사용자 속성 — {APP.NAME} {APP.VERSION}</span>
+        <span>사용자 속성 - {APP.NAME} {APP.VERSION}</span>
       </Win95StatusBar>
     </div>
   );
