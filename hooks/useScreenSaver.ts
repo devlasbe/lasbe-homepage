@@ -3,10 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 
 const IDLE_TIMEOUT_MS = 180_000;
+const PREVIEW_GRACE_MS = 1_000;
 const ACTIVITY_EVENTS = ["mousemove", "pointerdown", "touchstart", "keydown", "wheel", "scroll"];
 
 export function useScreenSaver(enabled: boolean) {
   const [active, setActive] = useState(false);
+  const idleRef = useRef(false);
+  const previewGraceUntil = useRef(0);
   const previousFocus = useRef<Element | null>(null);
 
   useEffect(function restoreFocus() {
@@ -22,20 +25,22 @@ export function useScreenSaver(enabled: boolean) {
       return;
     }
 
-    let idle = false;
+    idleRef.current = false;
     let timer: ReturnType<typeof setTimeout>;
     const scheduleScreenSaver = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
+        if (idleRef.current) return;
         previousFocus.current = document.activeElement;
-        idle = true;
+        idleRef.current = true;
         setActive(true);
       }, IDLE_TIMEOUT_MS);
     };
     const handleActivity = (event: Event) => {
-      if (idle) {
+      if (idleRef.current) {
         event.stopImmediatePropagation();
-        idle = false;
+        if (Date.now() < previewGraceUntil.current) return;
+        idleRef.current = false;
         setActive(false);
       }
       scheduleScreenSaver();
@@ -53,5 +58,13 @@ export function useScreenSaver(enabled: boolean) {
     };
   }, [enabled]);
 
-  return active;
+  const preview = () => {
+    if (!enabled) return;
+    previousFocus.current = document.activeElement;
+    previewGraceUntil.current = Date.now() + PREVIEW_GRACE_MS;
+    idleRef.current = true;
+    setActive(true);
+  };
+
+  return { active, preview };
 }

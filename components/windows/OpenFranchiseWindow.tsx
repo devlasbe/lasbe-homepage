@@ -53,7 +53,7 @@ export default function OpenFranchiseWindow() {
             <div className="flex flex-wrap gap-2">
               <Link href={data.link!} target="_blank">
                 <Win95Button size="lg" weight="bold">
-                  🌐 서비스 방문하기
+                  🌐 사이트 열기
                 </Win95Button>
               </Link>
             </div>

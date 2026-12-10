@@ -25,6 +25,7 @@ export type WindowConfigType = {
   defaultSize: { width: number; height: number };
   content: ReactNode;
   readmeDesc: string;
+  isHidden?: boolean;
 };
 
 export const WINDOW_CONFIGS: WindowConfigType[] = [
@@ -35,7 +36,7 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
     title: "README - 도움말",
     defaultSize: { width: 520, height: 480 },
     content: <ReadmeWindow />,
-    readmeDesc: "이 포트폴리오 사이트의 구성과 사용 방법을 안내하는 도움말",
+    readmeDesc: "이 포트폴리오의 구성과 사용 방법을 안내하는 도움말",
   },
   {
     id: "notion",
@@ -44,13 +45,13 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
     title: "경력기술서 - Notion",
     defaultSize: { width: 780, height: 560 },
     content: <ResumeWindow />,
-    readmeDesc: "Notion으로 작성한 경력기술서를 react-notion-x를 이용하여 파싱 후 렌더",
+    readmeDesc: "Notion으로 작성한 경력기술서를 react-notion-x로 파싱해 표시",
   },
   {
     id: "settings",
     label: "내 정보",
     icon: Icon.Notepad,
-    title: "내 정보 — 장성우",
+    title: "내 정보 - 장성우",
     defaultSize: { width: 520, height: 560 },
     content: <MyProfileWindow />,
     readmeDesc: "캐릭터 이미지, 자기소개, 방문자 수를 확인하는 프로필 창",
@@ -62,7 +63,7 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
     title: "메일 - Outlook Express",
     defaultSize: { width: 520, height: 420 },
     content: <MailWindow />,
-    readmeDesc: "Outlook Express 스타일 메일 작성기 (전송 시 mailto: 실행)",
+    readmeDesc: "Outlook Express 스타일 메일 작성기 (보내기 시 mailto: 실행)",
   },
   {
     id: "github",
@@ -71,7 +72,7 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
     title: "GitHub - devlasbe",
     defaultSize: { width: 620, height: 540 },
     content: <GithubWindow />,
-    readmeDesc: "GitHub 프로필 및 오픈소스 활동을 확인하는 탐색기",
+    readmeDesc: "GitHub 프로필과 오픈소스 활동을 확인하는 탐색기",
   },
   {
     id: "blog",
@@ -89,7 +90,7 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
     title: "방명록 - Guestbook",
     defaultSize: { width: 480, height: 500 },
     content: <GuestbookWindow />,
-    readmeDesc: "방문자가 이름과 댓글을 남길 수 있는 방명록",
+    readmeDesc: "방문자가 이름과 댓글을 남기는 방명록",
   },
   {
     id: "openfranchise",
@@ -98,7 +99,7 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
     title: "오픈프차 - 프랜차이즈 창업 정보 서비스",
     defaultSize: { width: 540, height: 500 },
     content: <OpenFranchiseWindow />,
-    readmeDesc: "프랜차이즈 창업 정보를 한 눈에 확인하는 풀스택 사이드 프로젝트",
+    readmeDesc: "프랜차이즈 창업 정보를 한눈에 확인하는 풀스택 사이드 프로젝트",
   },
   {
     id: "shapic",
@@ -107,10 +108,11 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
     title: "Shapic - SNS 이미지 최적화 앱",
     defaultSize: { width: 540, height: 520 },
     content: <ShapicWindow />,
-    readmeDesc: "SNS에 최적화된 이미지 리사이징 및 변환 데스크톱 앱 (Electron)",
+    readmeDesc: "SNS용 이미지 크기 조절과 변환 데스크톱 앱 (Electron)",
   },
   {
     id: "korea-debt-clock",
+    isHidden: true,
     label: "K-머니",
     icon: Icon.Calculator,
     title: "K-머니 - 대한민국 국가부채",
@@ -143,7 +145,7 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
     title: "노션 렌더러",
     defaultSize: { width: 780, height: 560 },
     content: <NotionRenderTestWindow />,
-    readmeDesc: "react-notion-x 렌더러 테스트용 Notion 페이지 (다양한 블록 타입 포함)",
+    readmeDesc: "react-notion-x 렌더러 테스트용 Notion 페이지 (여러 블록 유형 포함)",
   },
 ];
 
@@ -153,4 +155,6 @@ export const CONFIG_GATED_WINDOWS: Partial<Record<string, keyof AppConfigType>> 
   "notion-render-test": "isVisibleNotionTest",
 };
 
-export const PUBLIC_WINDOW_CONFIGS = WINDOW_CONFIGS.filter((config) => !CONFIG_GATED_WINDOWS[config.id]);
+export const VISIBLE_WINDOW_CONFIGS = WINDOW_CONFIGS.filter((config) => !config.isHidden);
+
+export const PUBLIC_WINDOW_CONFIGS = VISIBLE_WINDOW_CONFIGS.filter((config) => !CONFIG_GATED_WINDOWS[config.id]);

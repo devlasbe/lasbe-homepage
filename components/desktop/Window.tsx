@@ -12,9 +12,10 @@ import { Win95WindowToolbar } from "@/components/ui/Win95WindowToolbar";
 
 type WindowPropsType = {
   window: WindowType;
+  onMenu: (x: number, y: number, win: WindowType) => void;
 };
 
-export default function Window({ window: win }: WindowPropsType) {
+export default function Window({ window: win, onMenu }: WindowPropsType) {
   const { focusWindow, updatePosition, updateSize, closeWindow, minimizeWindow, maximizeWindow } =
     useWindowManager();
   const { windows } = useWindowContext();
@@ -87,6 +88,12 @@ export default function Window({ window: win }: WindowPropsType) {
       <div
         className={`win95-titlebar flex items-center px-1 py-0.5 gap-1 select-none cursor-default flex-shrink-0 ${titleBarBg}`}
         onDoubleClick={handleTitlebarDoubleClick}
+        onContextMenu={(event) => {
+          event.stopPropagation();
+          if (isMobile) return;
+          event.preventDefault();
+          onMenu(event.clientX, event.clientY, win);
+        }}
       >
         <win.icon style={{ width: 16, height: 16, display: "block", flexShrink: 0 }} />
         <span className={`${titleBarText} text-system-ui font-bold truncate flex-1 tracking-wide`}>

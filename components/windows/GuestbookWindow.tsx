@@ -36,7 +36,7 @@ export default function GuestbookWindow() {
   const handleSubmit = async () => {
     setFormError(null);
     if (!name.trim() || !password.trim() || !comment.trim()) {
-      setFormError("이름, 비밀번호, 댓글을 모두 입력해주세요.");
+      setFormError("이름, 비밀번호, 댓글을 모두 입력해 주세요.");
       return;
     }
     const ok = await addEntry(name.trim(), password, comment.trim());
@@ -70,7 +70,7 @@ export default function GuestbookWindow() {
       setDeletingId(null);
       setDeletePassword("");
     } else {
-      setDeleteErrors((prev) => ({ ...prev, [id]: result.error ?? "삭제 실패" }));
+      setDeleteErrors((prev) => ({ ...prev, [id]: result.error ?? "삭제하지 못했습니다." }));
     }
   };
 
@@ -120,7 +120,7 @@ export default function GuestbookWindow() {
             className="flex-1"
             value={comment}
             onChange={(e) => setComment(e.target.value.slice(0, MAX_COMMENT_LENGTH))}
-            placeholder="방명록을 남겨주세요!"
+            placeholder="방명록을 남겨 주세요."
             maxLength={MAX_COMMENT_LENGTH}
             onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
           />
@@ -146,7 +146,7 @@ export default function GuestbookWindow() {
         )}
         {!isLoading && entries.length === 0 && (
           <div className="flex items-center justify-center h-full text-system-body text-gray-500">
-            아직 방명록이 없습니다. 첫 번째로 남겨보세요!
+            아직 글이 없습니다. 첫 글을 남겨 주세요.
           </div>
         )}
         {!isLoading &&
