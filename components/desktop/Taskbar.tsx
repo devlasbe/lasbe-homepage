@@ -1,19 +1,43 @@
 "use client";
 
 import Image from "next/image";
+import type { WindowType } from "@/components/contexts/windowContext";
+import { useLongPress } from "@/hooks/useLongPress";
 import { useStartMenuContext } from "@/components/contexts/startMenuContext";
 import { getTopWindow, useWindowManager } from "@/hooks/useWindowManager";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import SystemTray from "./SystemTray";
 import StartMenu from "./StartMenu";
 
-export default function Taskbar() {
+type TaskbarPropsType = { onMenu: (x: number, y: number, win: WindowType) => void };
+type TaskbarWindowButtonPropsType = { win: WindowType; active: boolean; onClick: () => void; onMenu: TaskbarPropsType["onMenu"] };
+
+function TaskbarWindowButton({ win, active, onClick, onMenu }: TaskbarWindowButtonPropsType) {
+  const longPress = useLongPress((x, y) => onMenu(x, y, win));
+  return (
+    <button data-taskbar-window-id={win.id}
+      className={`flex items-center gap-1 px-2 h-8 text-system-ui max-w-[140px] min-w-[80px] truncate flex-shrink-0 select-none ${active ? "win95-sunken" : "win95-raised"} bg-gray-300`}
+      style={{ WebkitTouchCallout: "none" }}
+      onTouchStart={longPress.onTouchStart} onTouchMove={longPress.onTouchMove}
+      onTouchEnd={longPress.onTouchEnd} onTouchCancel={longPress.onTouchCancel} onClickCapture={longPress.onClickCapture}
+      onPointerDown={longPress.onPointerDown} onContextMenu={longPress.onContextMenu}
+      onClick={onClick}>
+      <win.icon style={{ width: 16, height: 16, display: "block", flexShrink: 0 }} />
+      <span className="truncate">{win.title}</span>
+    </button>
+  );
+}
+
+export default function Taskbar({ onMenu }: TaskbarPropsType) {
   const { isStartMenuOpen, setIsStartMenuOpen } = useStartMenuContext();
   const { windows, focusWindow, minimizeWindow, restoreWindow, closeWindow } = useWindowManager();
   const { isMobile } = useBreakpoint();
 
   const activeWindow = getTopWindow(windows);
   const activeWindowId = activeWindow?.id ?? null;
+  const longPress = useLongPress((x, y) => {
+    if (activeWindow) onMenu(x, y, activeWindow);
+  });
 
   const handleTaskbarButtonClick = (id: string) => {
     const win = windows.find((w) => w.id === id);
@@ -57,7 +81,11 @@ export default function Taskbar() {
               >
                 ← 뒤로
               </button>
-              <span className="flex items-center gap-1 flex-1 truncate text-system-ui text-center">
+              <span className="flex items-center gap-1 flex-1 truncate text-system-ui text-center select-none"
+                style={{ WebkitTouchCallout: "none" }}
+                onTouchStart={longPress.onTouchStart} onTouchMove={longPress.onTouchMove}
+                onTouchEnd={longPress.onTouchEnd} onTouchCancel={longPress.onTouchCancel} onClickCapture={longPress.onClickCapture}
+                onPointerDown={longPress.onPointerDown} onContextMenu={longPress.onContextMenu}>
                 <activeWindow.icon style={{ width: 16, height: 16, display: "block", flexShrink: 0 }} />
                 {activeWindow.title}
               </span>
@@ -70,17 +98,8 @@ export default function Taskbar() {
           {windows.map((win) => {
             const isActive = win.id === activeWindowId;
             return (
-              <button
-                key={win.id}
-                data-taskbar-window-id={win.id}
-                className={`flex items-center gap-1 px-2 h-8 text-system-ui max-w-[140px] min-w-[80px] truncate flex-shrink-0 ${
-                  isActive ? "win95-sunken" : "win95-raised"
-                } bg-gray-300`}
-                onClick={() => handleTaskbarButtonClick(win.id)}
-              >
-                <win.icon style={{ width: 16, height: 16, display: "block", flexShrink: 0 }} />
-                <span className="truncate">{win.title}</span>
-              </button>
+              <TaskbarWindowButton key={win.id} win={win} active={isActive} onMenu={onMenu}
+                onClick={() => handleTaskbarButtonClick(win.id)} />
             );
           })}
         </div>

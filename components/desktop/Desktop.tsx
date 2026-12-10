@@ -14,9 +14,13 @@ import { useIconPositions } from "@/hooks/useIconPositions";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useVisibleWindowConfigs } from "@/hooks/useVisibleWindowConfigs";
 import BootScreen from "./BootScreen";
-import { PUBLIC_WINDOW_CONFIGS, WINDOW_CONFIGS } from "@/constants/windowConfigs";
+import { PUBLIC_WINDOW_CONFIGS, VISIBLE_WINDOW_CONFIGS } from "@/constants/windowConfigs";
 import DesktopIcon from "./DesktopIcon";
 import DesktopContextMenu from "./DesktopContextMenu";
+import type { ContextMenuItemType } from "./DesktopContextMenu";
+import type { WindowConfigType } from "@/constants/windowConfigs";
+import type { WindowType } from "@/components/contexts/windowContext";
+import { DESKTOP_LINKS, MENU_LABELS, WINDOW_LINKS } from "@/constants/contextMenu";
 import Window from "./Window";
 import Taskbar from "./Taskbar";
 import SpaceBackground from "./SpaceBackground";
@@ -28,7 +32,7 @@ const WARP_MOBILE_MS = 400;
 
 // id별 nodeRef를 Record로 관리
 const iconNodeRefs: Record<string, RefObject<HTMLDivElement | null>> = Object.fromEntries(
-  WINDOW_CONFIGS.map((cfg) => [cfg.id, createRef<HTMLDivElement>()])
+  VISIBLE_WINDOW_CONFIGS.map((cfg) => [cfg.id, createRef<HTMLDivElement>()])
 );
 
 function buildInitialWindows(pathname: string) {
@@ -55,7 +59,7 @@ export default function Desktop() {
 }
 
 function DesktopContent() {
-  const { windows, openWindow } = useWindowManager();
+  const { windows, openWindow, closeWindow, minimizeWindow, maximizeWindow, restoreWindow } = useWindowManager();
   const { setWindows } = useWindowContext();
   useWindowHistory();
   useEffect(function adjustInitialWindowLayout() {
@@ -66,11 +70,11 @@ function DesktopContent() {
     });
   }, [setWindows]);
   const [isBootComplete, setIsBootComplete] = useState(false);
-  const [contextMenuPos, setContextMenuPos] = useState<{ x: number; y: number } | null>(null);
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; items: ContextMenuItemType[] } | null>(null);
   const [liveDragPos, setLiveDragPos] = useState<{ id: string; x: number; y: number } | null>(null);
   const { isMobile } = useBreakpoint();
   const reducedMotion = useReducedMotion();
-  const screenSaverActive = useScreenSaver(isBootComplete && !isMobile && !reducedMotion);
+  const { active: screenSaverActive, preview: previewScreenSaver } = useScreenSaver(isBootComplete && !isMobile && !reducedMotion);
   const warpStrengthRef = useRef(0);
   useEffect(function syncScreenSaverWarp() {
     warpStrengthRef.current = screenSaverActive ? 1 : 0;
@@ -96,6 +100,68 @@ function DesktopContent() {
 
   const visibleConfigs = useVisibleWindowConfigs();
 
+  const openConfig = (config: WindowConfigType, element: HTMLElement) => {
+    if (!windows.some((win) => win.id === config.id)) recordWindowLaunch(element);
+    openWindow(config);
+  };
+
+  const openNamedWindow = (id: string) => {
+    const config = visibleConfigs.find((item) => item.id === id);
+    if (config) openWindow(config);
+  };
+
+  const openExternal = (url: string) => {
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  const showDesktopMenu = (x: number, y: number) => {
+    const items: ContextMenuItemType[] = [
+      { label: MENU_LABELS.refresh, action: () => window.location.reload() },
+      { label: MENU_LABELS.arrange, action: () => { resetPositions(); setLiveDragPos(null); } },
+      { label: MENU_LABELS.preview, action: previewScreenSaver, disabled: reducedMotion, separatorBefore: true },
+      ...DESKTOP_LINKS.map((link, index) => ({
+        label: link.label,
+        action: () => openExternal(link.href),
+        separatorBefore: index === 0,
+      })),
+      { label: MENU_LABELS.properties, action: () => openNamedWindow("settings"), separatorBefore: true },
+    ];
+    setContextMenu({ x, y, items });
+  };
+
+  const showIconMenu = (config: WindowConfigType, x: number, y: number, element: HTMLElement) => {
+    const links = WINDOW_LINKS[config.id];
+    const items: ContextMenuItemType[] = [
+      { label: MENU_LABELS.open, action: () => openConfig(config, element) },
+    ];
+    if (links?.site) {
+      const url = links.site;
+      items.push({ label: MENU_LABELS.site, action: () => openExternal(url), separatorBefore: true });
+    }
+    if (links?.github) {
+      const url = links.github;
+      items.push({ label: MENU_LABELS.github, action: () => openExternal(url), separatorBefore: !links.site });
+    }
+    items.push({ label: MENU_LABELS.properties, action: () => openNamedWindow("readme"), separatorBefore: true });
+    setContextMenu({ x, y, items });
+  };
+
+  const showWindowMenu = (x: number, y: number, win: WindowType) => {
+    const items: ContextMenuItemType[] = [
+      ...(!isMobile ? [{ label: MENU_LABELS.restore, disabled: win.state === "normal", action: () => {
+        if (win.state === "maximized") maximizeWindow(win.id);
+        else restoreWindow(win.id);
+      } }] : []),
+      { label: MENU_LABELS.minimize, disabled: win.state === "minimized", action: () => minimizeWindow(win.id) },
+      ...(!isMobile ? [{ label: MENU_LABELS.maximize, disabled: win.state === "maximized", action: () => {
+        if (win.state === "minimized") restoreWindow(win.id);
+        maximizeWindow(win.id);
+      } }] : []),
+      { label: MENU_LABELS.close, action: () => closeWindow(win.id), separatorBefore: true },
+    ];
+    setContextMenu({ x, y, items });
+  };
+
   function getCurrentPos(id: string, index: number) {
     if (liveDragPos?.id === id) return { x: liveDragPos.x, y: liveDragPos.y };
     return getPosition(id, index);
@@ -109,7 +175,7 @@ function DesktopContent() {
         onContextMenu={(e) => {
           if (isMobile) return;
           e.preventDefault();
-          setContextMenuPos({ x: e.clientX, y: e.clientY });
+          showDesktopMenu(e.clientX, e.clientY);
         }}
       >
         {/* 우주 배경 — 최하단 레이어 */}
@@ -123,9 +189,9 @@ function DesktopContent() {
                 key={cfg.id}
                 icon={cfg.icon}
                 label={cfg.label}
+                onMenu={(x, y, element) => showIconMenu(cfg, x, y, element)}
                 onDoubleClick={(element) => {
-                  if (!windows.some((win) => win.id === cfg.id)) recordWindowLaunch(element);
-                  openWindow({ ...cfg, content: cfg.content });
+                  openConfig(cfg, element);
                 }}
               />
             ))}
@@ -162,10 +228,10 @@ function DesktopContent() {
                     <DesktopIcon
                       icon={cfg.icon}
                       label={cfg.label}
+                      onMenu={(x, y, element) => showIconMenu(cfg, x, y, element)}
                       onDoubleClick={(element) => {
                         if (!draggedRef.current.has(cfg.id)) {
-                          if (!windows.some((win) => win.id === cfg.id)) recordWindowLaunch(element);
-                          openWindow({ ...cfg, content: cfg.content });
+                          openConfig(cfg, element);
                         }
                         draggedRef.current.delete(cfg.id);
                       }}
@@ -177,32 +243,20 @@ function DesktopContent() {
           </>
         )}
 
-        {/* Context menu */}
-        {contextMenuPos && (
-          <DesktopContextMenu
-            x={contextMenuPos.x}
-            y={contextMenuPos.y}
-            onClose={() => setContextMenuPos(null)}
-            onResetIcons={() => {
-              resetPositions();
-              setLiveDragPos(null);
-            }}
-          />
-        )}
-
         {/* Open windows */}
         {windows
           .filter((w) => w.state !== "minimized")
           .map((w) => (
-            <Window key={w.id} window={w} />
+            <Window key={w.id} window={w} onMenu={showWindowMenu} />
           ))}
         </div>
       </div>
 
       {/* Taskbar */}
       <div className={`transition-opacity duration-500 ${screenSaverActive ? "opacity-0 pointer-events-none" : "opacity-100"}`} inert={screenSaverActive}>
-        <Taskbar />
+        <Taskbar onMenu={showWindowMenu} />
       </div>
+      {contextMenu && <DesktopContextMenu x={contextMenu.x} y={contextMenu.y} items={contextMenu.items} onClose={() => setContextMenu(null)} />}
       <WindowTransitionOverlay isBootComplete={isBootComplete} />
       {screenSaverActive && <div className="fixed inset-0 z-[9999]" aria-hidden="true" />}
 

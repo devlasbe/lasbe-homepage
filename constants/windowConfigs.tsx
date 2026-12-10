@@ -25,6 +25,7 @@ export type WindowConfigType = {
   defaultSize: { width: number; height: number };
   content: ReactNode;
   readmeDesc: string;
+  isHidden?: boolean;
 };
 
 export const WINDOW_CONFIGS: WindowConfigType[] = [
@@ -111,6 +112,7 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
   },
   {
     id: "korea-debt-clock",
+    isHidden: true,
     label: "K-머니",
     icon: Icon.Calculator,
     title: "K-머니 - 대한민국 국가부채",
@@ -153,4 +155,6 @@ export const CONFIG_GATED_WINDOWS: Partial<Record<string, keyof AppConfigType>> 
   "notion-render-test": "isVisibleNotionTest",
 };
 
-export const PUBLIC_WINDOW_CONFIGS = WINDOW_CONFIGS.filter((config) => !CONFIG_GATED_WINDOWS[config.id]);
+export const VISIBLE_WINDOW_CONFIGS = WINDOW_CONFIGS.filter((config) => !config.isHidden);
+
+export const PUBLIC_WINDOW_CONFIGS = VISIBLE_WINDOW_CONFIGS.filter((config) => !CONFIG_GATED_WINDOWS[config.id]);

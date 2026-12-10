@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { useLongPress } from "@/hooks/useLongPress";
 import type { ComponentType, SVGProps } from "react";
 
 type DesktopIconPropsType = {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   label: string;
   onDoubleClick: (element: HTMLElement) => void;
+  onMenu: (x: number, y: number, element: HTMLElement) => void;
 };
 
-export default function DesktopIcon({ icon: IconComponent, label, onDoubleClick }: DesktopIconPropsType) {
+export default function DesktopIcon({ icon: IconComponent, label, onDoubleClick, onMenu }: DesktopIconPropsType) {
   const [selected, setSelected] = useState(false);
+  const longPress = useLongPress(onMenu);
 
   const handleClick = () => {
     setSelected(true);
@@ -27,6 +30,7 @@ export default function DesktopIcon({ icon: IconComponent, label, onDoubleClick 
 
   // 모바일: 단일 탭으로 바로 열기 (더블탭 불필요)
   const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (longPress.onTouchEnd(e)) return;
     e.preventDefault();
     onDoubleClick(e.currentTarget);
   };
@@ -37,7 +41,14 @@ export default function DesktopIcon({ icon: IconComponent, label, onDoubleClick 
       tabIndex={0}
       onClick={handleClick}
       onDoubleClick={handleDoubleClick}
+      onTouchStart={longPress.onTouchStart}
+      onTouchMove={longPress.onTouchMove}
+      onTouchCancel={longPress.onTouchCancel}
       onTouchEnd={handleTouchEnd}
+      onClickCapture={longPress.onClickCapture}
+      onPointerDown={longPress.onPointerDown}
+      onContextMenu={longPress.onContextMenu}
+      style={{ WebkitTouchCallout: "none" }}
       onBlur={handleBlur}
     >
       <div className="relative p-1">
