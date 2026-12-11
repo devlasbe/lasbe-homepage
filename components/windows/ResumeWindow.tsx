@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ICON_SIZE } from "@/constants/iconSizes";
 import NotionViewer, { type FetchStateType } from "@/components/NotionViewer";
 import { Win95StatusBar, Win95AddressBar } from "../ui";
 import { useResumeVisible } from "@/hooks/useResumeVisible";
@@ -10,9 +11,9 @@ import { NOTION_PAGES } from "@/constants/notionPages";
 function UnderConstructionView() {
   return (
     <div className="flex flex-col items-center justify-center h-full gap-4 text-system-body select-none">
-      <Icon.Warning style={{ width: 48, height: 48, display: "block" }} />
+      <Icon.Warning aria-hidden="true" style={{ width: ICON_SIZE.EXTRA_LARGE, height: ICON_SIZE.EXTRA_LARGE, display: "block" }} />
       <p className="text-system-heading font-bold text-blue-900">공사 중입니다</p>
-      <p className="text-system-caption text-gray-500">Under Construction</p>
+      <p className="text-system-caption text-gray-700">Under Construction</p>
     </div>
   );
 }
@@ -23,8 +24,8 @@ export default function ResumeWindow() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-full text-system-body text-gray-500">
-        Loading...
+      <div className="flex items-center justify-center h-full text-system-body text-gray-700">
+        불러오는 중...
       </div>
     );
   }
@@ -47,7 +48,7 @@ export default function ResumeWindow() {
       </div>
 
       <Win95StatusBar>
-        <span>{fetchState === "loading" ? "연결 중..." : fetchState === "error" ? "오류" : "완료"}</span>
+        <span>{fetchState === "loading" ? "불러오는 중..." : fetchState === "error" ? "오류" : "완료"}</span>
       </Win95StatusBar>
     </div>
   );

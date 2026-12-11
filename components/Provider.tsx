@@ -1,24 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
-import { useViewCount } from "@/hooks/useViewCount";
+import { ViewCountProvider } from "@/components/contexts/viewCountContext";
 import { StartMenuProvider } from "@/components/contexts/startMenuContext";
 import { ConfigProvider } from "@/components/contexts/configContext";
 
-function ViewCountInitializer() {
-  const { increaseViewCountOneTime } = useViewCount();
-  useEffect(() => {
-    increaseViewCountOneTime();
-  }, [increaseViewCountOneTime]);
-  return null;
-}
+type ProviderPropsType = { children: React.ReactNode };
 
-export default function Provider({ children }: { children: React.ReactNode }) {
+export default function Provider({ children }: ProviderPropsType) {
   return (
     <ConfigProvider>
       <StartMenuProvider>
-        <ViewCountInitializer />
-        {children}
+        <ViewCountProvider>{children}</ViewCountProvider>
       </StartMenuProvider>
     </ConfigProvider>
   );

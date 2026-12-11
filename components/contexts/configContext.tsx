@@ -15,10 +15,12 @@ const DEFAULT_CONFIG: AppConfigType = {
 
 const ConfigContext = createContext<AppConfigType | null>(null);
 
-export function ConfigProvider({ children }: { children: React.ReactNode }) {
+type ConfigProviderPropsType = { children: React.ReactNode };
+
+export function ConfigProvider({ children }: ConfigProviderPropsType) {
   const [config, setConfig] = useState<AppConfigType | null>(null);
 
-  useEffect(() => {
+  useEffect(function applyConfigFromStorage() {
     configService
       .getConfig()
       .then((data) =>

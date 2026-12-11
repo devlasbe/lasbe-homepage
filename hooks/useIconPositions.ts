@@ -48,13 +48,13 @@ export function useIconPositions() {
   const [isReady, setIsReady] = useState(false);
   const [windowHeight, setWindowHeight] = useState(0);
 
-  useEffect(() => {
+  useEffect(function loadIconPositions() {
     setPositions(loadPositions());
     setWindowHeight(window.innerHeight);
     setIsReady(true);
   }, []);
 
-  useEffect(() => {
+  useEffect(function persistIconPositions() {
     const timer = { id: 0 };
     function handleResize() {
       clearTimeout(timer.id);

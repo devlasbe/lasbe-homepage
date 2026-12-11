@@ -115,3 +115,11 @@ export const project = {
     ],
   },
 };
+
+export const projectWindows = {
+  OPEN_FRANCHISE: { data: project.OPEN_FRANCHISE, icon: "🏪", subtitle: "프랜차이즈 창업 정보 서비스", status: "🏪 openfranchise.kr", statusLabel: "오픈프차", links: project.OPEN_FRANCHISE.link ? [{ href: project.OPEN_FRANCHISE.link, label: "🌐 사이트 열기" }] : [] },
+  SHAPIC: { data: project.SHAPIC, icon: "📸", subtitle: "데스크톱 이미지 최적화 앱", status: "📸 Open Source · GPL-3.0", statusLabel: "Shapic", links: project.SHAPIC.readme ? [{ href: project.SHAPIC.readme, label: "📂 GitHub 저장소" }] : [] },
+  FREE_LOGI: { data: project.FREE_LOGI, icon: "🖱️", subtitle: "Logitech 마우스 버튼 매핑 앱", status: "🖱️ macOS 메뉴바 앱", statusLabel: "FreeLogi", links: project.FREE_LOGI.readme ? [{ href: project.FREE_LOGI.readme, label: "📂 GitHub 저장소" }] : [] },
+  KOREA_DEBT_CLOCK: { data: project.KOREA_DEBT_CLOCK, icon: "💸", subtitle: "국가부채 실시간 대시보드", status: "💸 dashboard.lasbe.kr", statusLabel: "K-머니", links: project.KOREA_DEBT_CLOCK.link ? [{ href: project.KOREA_DEBT_CLOCK.link, label: "🌐 서비스 방문하기" }] : [] },
+  FILM_MODE: { data: project.FILM_MODE, subtitle: "필름 카메라 앱", status: "📷 iOS · Android", statusLabel: "Film Mode", links: [] },
+};

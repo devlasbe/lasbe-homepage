@@ -1,17 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Win95StatusBar, Win95AddressBar } from "../ui";
 import { profile } from "@/constants/profile";
 
 // ── 블로그 설정 ──
 const BLOG_URL = profile.blog.url;
+const BLOG_LOAD_TIMEOUT_MS = 10000;
 
 type LoadStateType = "loading" | "loaded" | "error";
 
 export default function BlogWindow() {
   const [iframeKey, setIframeKey] = useState(0);
   const [loadState, setLoadState] = useState<LoadStateType>("loading");
+
+  useEffect(function limitBlogLoadingTime() {
+    if (loadState !== "loading") return;
+    const timer = setTimeout(() => setLoadState("error"), BLOG_LOAD_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [iframeKey, loadState]);
 
   const handleRefresh = () => {
     setLoadState("loading");
@@ -33,7 +40,7 @@ export default function BlogWindow() {
       <div className="flex-1 relative bg-white win95-sunken overflow-hidden">
         {loadState === "loading" && (
           <div className="absolute inset-0 flex items-center justify-center bg-white z-10">
-            <span className="text-system-body">연결 중...</span>
+            <span className="text-system-body">불러오는 중...</span>
           </div>
         )}
         {loadState === "error" && (
@@ -54,7 +61,7 @@ export default function BlogWindow() {
           key={iframeKey}
           src={BLOG_URL}
           className="w-full h-full border-none"
-          onLoad={() => setLoadState("loaded")}
+          onLoad={() => setLoadState((state) => state === "loading" ? "loaded" : state)}
           onError={() => setLoadState("error")}
           title="lasbe 블로그"
         />
@@ -62,7 +69,7 @@ export default function BlogWindow() {
 
       <Win95StatusBar>
         <span>
-          {loadState === "loading" ? "연결 중..." : loadState === "error" ? "오류" : "완료"}
+          {loadState === "loading" ? "불러오는 중..." : loadState === "error" ? "오류" : "완료"}
         </span>
       </Win95StatusBar>
     </div>

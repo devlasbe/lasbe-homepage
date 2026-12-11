@@ -12,7 +12,10 @@ const TASKBAR_HEIGHT = 48;
 const WAIT_CURSOR_MS = 300;
 const LAUNCH_RECT_MAX_AGE_MS = 500;
 
-let lastLaunch: { rect: DOMRect; recordedAt: number } | null = null;
+type WindowLaunchType = { rect: DOMRect; recordedAt: number };
+type WindowTransitionOverlayPropsType = { isBootComplete: boolean };
+
+let lastLaunch: WindowLaunchType | null = null;
 
 export function recordWindowLaunch(element: HTMLElement) {
   lastLaunch = { rect: element.getBoundingClientRect(), recordedAt: performance.now() };
@@ -34,7 +37,7 @@ function getCenterRect(rect: DOMRect) {
   return new DOMRect(rect.x + rect.width / 2 - CENTER_SIZE / 2, rect.y + rect.height / 2 - CENTER_SIZE / 2, CENTER_SIZE, CENTER_SIZE);
 }
 
-export default function WindowTransitionOverlay({ isBootComplete }: { isBootComplete: boolean }) {
+export default function WindowTransitionOverlay({ isBootComplete }: WindowTransitionOverlayPropsType) {
   const { windows } = useWindowContext();
   const { isMobile } = useBreakpoint();
   const reducedMotion = useReducedMotion();

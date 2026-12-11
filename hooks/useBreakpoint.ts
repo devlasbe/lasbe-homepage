@@ -6,7 +6,7 @@ export function useBreakpoint() {
   const [isMobile, setIsMobile] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
 
-  useEffect(() => {
+  useEffect(function updateBreakpoint() {
     const check = () => {
       const w = window.innerWidth;
       setIsMobile(w < 768);

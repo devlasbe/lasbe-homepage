@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
-import { useViewCount } from "@/hooks/useViewCount";
+import { useViewCountContext } from "@/components/contexts/viewCountContext";
 import { profile } from "@/constants/profile";
 import { APP } from "@/constants/app";
 
@@ -19,26 +18,21 @@ import { Win95StatusBar } from "../ui";
 const CHARACTER_SIZE = 120;
 
 export default function MyProfileWindow() {
-  const { getTodayViewCount, getAllViewCount } = useViewCount();
-  const [todayCount, setTodayCount] = useState<number | null>(null);
-  const [totalCount, setTotalCount] = useState<number | null>(null);
-
-  useEffect(() => {
-    getTodayViewCount().then(setTodayCount);
-    getAllViewCount().then(setTotalCount);
-  }, [getTodayViewCount, getAllViewCount]);
+  const { today: todayCount, total: totalCount } = useViewCountContext();
+  const now = new Date();
+  const years = now.getFullYear() - profile.careerStart.year - (now.getMonth() + 1 < profile.careerStart.month ? 1 : 0);
 
   return (
     <div className="flex flex-col h-full text-system-body">
       {/* Profile header */}
-      <div className="flex items-center gap-4 p-4 border-b-2 border-gray-500 bg-gray-300 flex-shrink-0">
+      <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 p-4 border-b-2 border-gray-500 bg-gray-300 flex-shrink-0">
         <div
           className="win95-raised shrink-0 overflow-hidden bg-gray-500"
           style={{ width: CHARACTER_SIZE, height: CHARACTER_SIZE }}
         >
           <Image
             src="/lasbe_character.jpg"
-            alt="lasbe character"
+            alt="라스베 캐릭터"
             width={CHARACTER_SIZE}
             height={CHARACTER_SIZE}
             className="object-cover w-full h-full"
@@ -46,13 +40,13 @@ export default function MyProfileWindow() {
           />
         </div>
         <div>
-          <p className="font-bold text-system-heading leading-tight">장성우</p>
-          <p className="text-system-caption text-blue-900 font-bold mt-0.5">Frontend Developer</p>
+          <p className="font-bold text-system-heading leading-tight">{profile.name}</p>
+          <p className="text-system-caption text-blue-900 font-bold mt-0.5">{profile.title}</p>
           <p className="text-system-caption text-gray-700 mt-1 leading-snug">
-            React와 React Native로 웹과 앱을 개발한다.
+            {profile.introduction}
           </p>
           <p className="text-system-caption text-gray-700 mt-1 leading-snug">
-            서버 개발과 인프라에도 관심이 많다. 여러 분야에서 개발하는 것을 목표로 한다.
+            {profile.interests}
           </p>
         </div>
       </div>
@@ -79,9 +73,9 @@ export default function MyProfileWindow() {
           <legend className="px-1 text-system-caption font-bold">경력 요약</legend>
           <div className="space-y-1.5 pt-1">
             {[
-              { label: "총 경력", value: "3년+ (2022.08 ~ 재직 중)" },
-              { label: "주력 분야", value: "프론트엔드 (React, React Native)" },
-              { label: "현재 상태", value: "YPLABS 재직 중" },
+              { label: "총 경력", value: `${years}년+ (${profile.careerStart.year}.${String(profile.careerStart.month).padStart(2, "0")} ~ 재직 중)` },
+              { label: "주력 분야", value: profile.specialty },
+              { label: "현재 상태", value: profile.status },
             ].map(({ label, value }) => (
               <div key={label} className="flex items-center gap-2 text-system-caption">
                 <span className="w-20 text-right shrink-0 text-gray-700">{label}:</span>

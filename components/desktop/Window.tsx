@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback } from "react";
+import { ICON_SIZE } from "@/constants/iconSizes";
 import Draggable, { DraggableEvent, DraggableData } from "react-draggable";
 import { ResizableBox, ResizeCallbackData } from "react-resizable";
 import { useWindowContext } from "@/components/contexts/windowContext";
@@ -10,6 +11,10 @@ import { useBreakpoint } from "@/hooks/useBreakpoint";
 import Win95Button from "@/components/ui/Win95Button";
 import { Win95WindowToolbar } from "@/components/ui/Win95WindowToolbar";
 
+const MIN_WINDOW_WIDTH = 280;
+const MIN_WINDOW_HEIGHT = 200;
+
+type ResizeOriginType = { x: number; width: number };
 type WindowPropsType = {
   window: WindowType;
   onMenu: (x: number, y: number, win: WindowType) => void;
@@ -21,17 +26,38 @@ export default function Window({ window: win, onMenu }: WindowPropsType) {
   const { windows } = useWindowContext();
   const { isMobile } = useBreakpoint();
   const nodeRef = useRef<HTMLDivElement>(null);
-  const resizeOriginRef = useRef<{ x: number; width: number } | null>(null);
+  const resizeOriginRef = useRef<ResizeOriginType | null>(null);
+
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(function focusOpenedWindow() {
+    const content = contentRef.current;
+    const windowElement = content?.closest("[data-window-id]");
+    if (!content || !windowElement) return;
+    const focusContent = () => content.focus({ preventScroll: true });
+    if (getComputedStyle(content).visibility !== "hidden") {
+      focusContent();
+      return;
+    }
+    const focusAfterAnimation = (event: Event) => {
+      if (event.target === windowElement) focusContent();
+    };
+    windowElement.addEventListener("animationend", focusAfterAnimation);
+    windowElement.addEventListener("animationcancel", focusAfterAnimation);
+    return () => {
+      windowElement.removeEventListener("animationend", focusAfterAnimation);
+      windowElement.removeEventListener("animationcancel", focusAfterAnimation);
+    };
+  }, []);
 
   const [localPos, setLocalPos] = useState({ x: win.position.x, y: win.position.y });
 
   // Sync local position when restored from maximized state
-  useEffect(() => {
+  useEffect(function syncLocalPositionWithWindow() {
     if (win.state === "normal") {
       setLocalPos({ x: win.position.x, y: win.position.y });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [win.state]);
+  }, [win.state, win.position.x, win.position.y]);
 
   const handleDragStart = () => {
     focusWindow(win.id);
@@ -54,8 +80,9 @@ export default function Window({ window: win, onMenu }: WindowPropsType) {
 
   const handleResize = useCallback((_e: React.SyntheticEvent, data: ResizeCallbackData) => {
     if ((data.handle === "w" || data.handle === "sw") && resizeOriginRef.current) {
-      const deltaW = data.size.width - resizeOriginRef.current.width;
-      setLocalPos((prev) => ({ ...prev, x: resizeOriginRef.current!.x - deltaW }));
+      const origin = resizeOriginRef.current;
+      const deltaW = data.size.width - origin.width;
+      setLocalPos((prev) => ({ ...prev, x: origin.x - deltaW }));
     }
   }, []);
 
@@ -81,6 +108,10 @@ export default function Window({ window: win, onMenu }: WindowPropsType) {
 
   const windowContent = (
     <div
+      ref={contentRef}
+      role="dialog"
+      aria-labelledby={`window-title-${win.id}`}
+      tabIndex={-1}
       className="win95-window-border win95-raised bg-gray-300 flex flex-col"
       style={{ width: "100%", height: "100%" }}
     >
@@ -95,8 +126,8 @@ export default function Window({ window: win, onMenu }: WindowPropsType) {
           onMenu(event.clientX, event.clientY, win);
         }}
       >
-        <win.icon style={{ width: 16, height: 16, display: "block", flexShrink: 0 }} />
-        <span className={`${titleBarText} text-system-ui font-bold truncate flex-1 tracking-wide`}>
+        <win.icon aria-hidden="true" style={{ width: ICON_SIZE.SMALL, height: ICON_SIZE.SMALL, display: "block", flexShrink: 0 }} />
+        <span id={`window-title-${win.id}`} className={`${titleBarText} text-system-ui font-bold truncate flex-1 tracking-wide`}>
           {win.title}
         </span>
         <div className="flex gap-0.5 ml-auto flex-shrink-0">
@@ -106,6 +137,7 @@ export default function Window({ window: win, onMenu }: WindowPropsType) {
               onMouseDown={(e) => e.stopPropagation()}
               onClick={() => minimizeWindow(win.id)}
               title="최소화"
+              aria-label="최소화"
             >
               _
             </Win95Button>
@@ -116,6 +148,7 @@ export default function Window({ window: win, onMenu }: WindowPropsType) {
               onMouseDown={(e) => e.stopPropagation()}
               onClick={() => maximizeWindow(win.id)}
               title="최대화/복원"
+              aria-label="최대화/복원"
             >
               {win.state === "maximized" ? "❐" : "□"}
             </Win95Button>
@@ -126,6 +159,7 @@ export default function Window({ window: win, onMenu }: WindowPropsType) {
             onMouseDown={(e) => e.stopPropagation()}
             onClick={() => closeWindow(win.id)}
             title="닫기"
+            aria-label="닫기"
           >
             ✕
           </Win95Button>
@@ -134,7 +168,7 @@ export default function Window({ window: win, onMenu }: WindowPropsType) {
       {/* Window Toolbar */}
       <Win95WindowToolbar />
       {/* Content area */}
-      <div className="flex-1 overflow-auto p-1 bg-gray-300">{win.content}</div>
+      <div data-window-content className="flex-1 overflow-auto p-1 bg-gray-300">{win.content}</div>
     </div>
   );
 
@@ -154,7 +188,7 @@ export default function Window({ window: win, onMenu }: WindowPropsType) {
 
   return (
     <Draggable
-      nodeRef={nodeRef as React.RefObject<HTMLElement | null>}
+      nodeRef={nodeRef}
       handle=".win95-titlebar"
       bounds="parent"
       position={localPos}
@@ -174,7 +208,7 @@ export default function Window({ window: win, onMenu }: WindowPropsType) {
         <ResizableBox
           width={win.size.width}
           height={win.size.height}
-          minConstraints={[280, 200]}
+          minConstraints={[MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT]}
           resizeHandles={["se", "e", "s", "sw", "w"]}
           onResizeStart={handleResizeStart}
           onResize={handleResize}

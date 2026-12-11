@@ -61,6 +61,18 @@ export default function DesktopContextMenu({ x, y, items, onClose }: DesktopCont
 
   return (
     <div ref={menuRef} role="menu" tabIndex={-1}
+      onKeyDown={(event) => {
+        if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"));
+        if (buttons.length === 0) return;
+        const index = buttons.findIndex((button) => button === document.activeElement);
+        let next = 0;
+        if (event.key === "End") next = buttons.length - 1;
+        if (event.key === "ArrowDown") next = (index + 1) % buttons.length;
+        if (event.key === "ArrowUp") next = index === -1 ? buttons.length - 1 : (index - 1 + buttons.length) % buttons.length;
+        buttons[next]?.focus();
+      }}
       className="fixed win95-raised bg-gray-300 min-w-[140px] max-w-[calc(100vw-8px)] max-h-[calc(100dvh-8px)] overflow-auto shadow-lg outline-none"
       style={{ left: x, top: y, zIndex: MENU_Z_INDEX }}>
       {items.map((item) => (
@@ -69,7 +81,7 @@ export default function DesktopContextMenu({ x, y, items, onClose }: DesktopCont
             <div role="separator" className="my-1 mx-2 border-t border-gray-500 border-b border-b-white" />
           )}
           <button role="menuitem" aria-disabled={item.disabled || undefined}
-            className="flex items-center w-full px-3 py-1 text-left text-system-caption disabled:text-gray-500 enabled:hover:bg-blue-900 enabled:hover:text-white"
+            className="flex items-center w-full px-3 py-1 text-left text-system-caption disabled:text-gray-700 enabled:hover:bg-blue-900 enabled:hover:text-white"
             disabled={item.disabled}
             onClick={() => { closeMenu(); item.action(); }}>
             {item.label}

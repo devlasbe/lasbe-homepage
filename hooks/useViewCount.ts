@@ -1,12 +1,12 @@
 "use client";
 
-import { date } from "@/utils/date";
+import { getDateString } from "@/utils/date";
 import { viewService } from "@/services/viewService";
 import { useCallback } from "react";
 
 const countHistory = {
   get: () => localStorage.getItem("viewCount"),
-  set: () => localStorage.setItem("viewCount", date.todayDate),
+  set: () => localStorage.setItem("viewCount", getDateString()),
 };
 
 export const useViewCount = () => {
@@ -18,8 +18,7 @@ export const useViewCount = () => {
   const increaseViewCountOneTime = useCallback(async () => {
     const history = countHistory.get();
     if (history) {
-      const diff = date.calcBetweenDate(history, date.todayDate);
-      if (!diff) return;
+      if (history === getDateString()) return;
     }
     await increaseViewCount();
     countHistory.set();

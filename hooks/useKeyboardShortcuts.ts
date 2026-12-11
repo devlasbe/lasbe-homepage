@@ -6,10 +6,11 @@ import { getTopWindow, useWindowManager } from "@/hooks/useWindowManager";
 export function useKeyboardShortcuts() {
   const { windows, closeWindow, maximizeWindow } = useWindowManager();
 
-  useEffect(() => {
+  useEffect(function registerWindowShortcuts() {
     const handleKeyDown = (e: KeyboardEvent) => {
       // 입력 필드 안에서는 단축키 비활성화
-      const target = e.target as HTMLElement;
+      if (!(e.target instanceof HTMLElement)) return;
+      const target = e.target;
       const isTyping =
         target.tagName === "INPUT" ||
         target.tagName === "TEXTAREA" ||
@@ -23,6 +24,9 @@ export function useKeyboardShortcuts() {
 
       // Escape — 창 닫기 (플랫폼/브라우저 무관)
       if (e.key === "Escape") {
+        const content = target.closest("[data-window-content]");
+        const interactive = target.closest("button, a, input, textarea, select, [contenteditable=true], [role=button]");
+        if (content && interactive) return;
         e.preventDefault();
         closeWindow(activeWindow.id);
         return;

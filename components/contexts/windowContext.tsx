@@ -7,18 +7,21 @@ type IconType = ComponentType<SVGProps<SVGSVGElement>>;
 
 export type WindowStateType = "normal" | "minimized" | "maximized";
 
+export type WindowPositionType = { x: number; y: number };
+export type WindowSizeType = { width: number; height: number };
+
 export type WindowType = {
   id: string;
   title: string;
   icon: IconType;
   content: React.ReactNode;
-  position: { x: number; y: number };
-  size: { width: number; height: number };
+  position: WindowPositionType;
+  size: WindowSizeType;
   zIndex: number;
   historyIdx: number;
   state: WindowStateType;
-  prevPosition?: { x: number; y: number };
-  prevSize?: { width: number; height: number };
+  prevPosition?: WindowPositionType;
+  prevSize?: WindowSizeType;
 };
 
 export type OpenWindowConfigType = {
@@ -26,7 +29,7 @@ export type OpenWindowConfigType = {
   title: string;
   icon: IconType;
   content: React.ReactNode;
-  defaultSize: { width: number; height: number };
+  defaultSize: WindowSizeType;
 };
 
 type WindowContextType = {
@@ -43,7 +46,9 @@ export function useWindowContext() {
   return ctx;
 }
 
-export function WindowProvider({ children, initialWindows }: { children: React.ReactNode; initialWindows: WindowType[] }) {
+type WindowProviderPropsType = { children: React.ReactNode; initialWindows: WindowType[] };
+
+export function WindowProvider({ children, initialWindows }: WindowProviderPropsType) {
   const [windows, setWindowsState] = useState<WindowType[]>(initialWindows);
   const windowsRef = useRef(initialWindows);
   const setWindows = useCallback<React.Dispatch<React.SetStateAction<WindowType[]>>>((action) => {

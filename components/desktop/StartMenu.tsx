@@ -1,26 +1,27 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { ICON_SIZE } from "@/constants/iconSizes";
 import { useStartMenuContext } from "@/components/contexts/startMenuContext";
-import { useWindowManager } from "@/hooks/useWindowManager";
+import { useOpenWindow } from "@/hooks/useOpenWindow";
 import type { WindowConfigType } from "@/constants/windowConfigs";
 import { useVisibleWindowConfigs } from "@/hooks/useVisibleWindowConfigs";
-import { recordWindowLaunch } from "./WindowTransitionOverlay";
 import { APP } from "@/constants/app";
 
 export default function StartMenu() {
   const { isStartMenuOpen: isOpen, setIsStartMenuOpen: setIsOpen } = useStartMenuContext();
-  const { windows, openWindow } = useWindowManager();
+  const openWindow = useOpenWindow();
   const visibleConfigs = useVisibleWindowConfigs();
   const menuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useEffect(function closeMenuOnOutsidePointer() {
     if (!isOpen) return;
     const handleOutside = (e: MouseEvent | TouchEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      if (e.target instanceof Node && menuRef.current && !menuRef.current.parentElement?.contains(e.target)) {
         setIsOpen(false);
       }
     };
+    menuRef.current?.querySelector("button")?.focus();
     document.addEventListener("mousedown", handleOutside);
     document.addEventListener("touchstart", handleOutside);
     return () => {
@@ -32,14 +33,30 @@ export default function StartMenu() {
   if (!isOpen) return null;
 
   const handleItemClick = (cfg: WindowConfigType, element: HTMLElement) => {
-    if (!windows.some((win) => win.id === cfg.id)) recordWindowLaunch(element);
-    openWindow({ ...cfg, content: cfg.content });
+    openWindow(cfg, element);
     setIsOpen(false);
   };
 
   return (
     <div
       ref={menuRef}
+      role="menu"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          setIsOpen(false);
+          menuRef.current?.parentElement?.querySelector("button")?.focus();
+          return;
+        }
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        event.preventDefault();
+        const buttons = Array.from(event.currentTarget.querySelectorAll("button"));
+        const index = buttons.findIndex((button) => button === document.activeElement);
+        const offset = event.key === "ArrowDown" ? 1 : -1;
+        const next = (index + offset + buttons.length) % buttons.length;
+        buttons[next]?.focus();
+      }}
       className="start-menu-open absolute bottom-12 left-0 win95-raised bg-gray-300 flex shadow-lg"
       style={{ zIndex: 10000 }}
     >
@@ -62,10 +79,11 @@ export default function StartMenu() {
         {visibleConfigs.map((cfg) => (
           <button
             key={cfg.id}
+            role="menuitem"
             className="flex items-center gap-2 px-3 py-2 md:py-1.5 text-left text-system-body hover:bg-blue-900 hover:text-white active:bg-blue-900 active:text-white"
             onClick={(event) => handleItemClick(cfg, event.currentTarget)}
           >
-            <cfg.icon style={{ width: 24, height: 24, display: "block", flexShrink: 0 }} />
+            <cfg.icon aria-hidden="true" style={{ width: ICON_SIZE.MEDIUM, height: ICON_SIZE.MEDIUM, display: "block", flexShrink: 0 }} />
             <span>{cfg.label}</span>
           </button>
         ))}

@@ -8,7 +8,6 @@ const config: Config = {
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./features/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
@@ -57,10 +56,10 @@ const config: Config = {
           700: "#444444",
         },
         green: {
-          500: "#008000",
+          500: "#005500",
         },
         red: {
-          500: "#ff0000",
+          500: "#800000",
           900: "#800000",
         },
       },
