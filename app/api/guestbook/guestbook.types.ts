@@ -14,7 +14,7 @@ export type GuestbookDocType = {
   createdAt: Timestamp;
 };
 
-export type GuestbookGetResponseType = { entries: GuestbookEntryType[] };
+export type GuestbookGetResponseType = { entries: GuestbookEntryType[]; nextCursor: string | null };
 export type GuestbookPostResponseType = { id: string; success: boolean };
 export type GuestbookDeleteResponseType = { success: boolean };
 export type ErrorResponseType = { error: string };

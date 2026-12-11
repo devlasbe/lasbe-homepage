@@ -4,12 +4,26 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
   app-build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v3
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm test
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -138,6 +152,7 @@ jobs:
               ! check 'candidate /' "http://127.0.0.1:$CANDIDATE_PORT/" ||
               ! check 'candidate /shapic' "http://127.0.0.1:$CANDIDATE_PORT/shapic" title ||
               ! check 'candidate /api/config' "http://127.0.0.1:$CANDIDATE_PORT/api/config" ||
+              ! check 'candidate /api/view/total' "http://127.0.0.1:$CANDIDATE_PORT/api/view/total" ||
               ! check 'candidate /api/guestbook' "http://127.0.0.1:$CANDIDATE_PORT/api/guestbook" ||
               ! check 'candidate image' "http://127.0.0.1:$CANDIDATE_PORT/_next/image?url=%2Flasbe_character.jpg&w=256&q=75" image; then
               echo "[deploy] Candidate checks failed"

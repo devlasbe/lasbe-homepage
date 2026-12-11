@@ -1,60 +1,68 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { guestbookService } from "@/services/guestbookService";
 import type { GuestbookEntryType } from "@/services/guestbookService";
 
+type DeleteResultType = { success: boolean; error?: string };
+
 export function useGuestbook() {
   const [entries, setEntries] = useState<GuestbookEntryType[]>([]);
+  const [cursor, setCursor] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [retryCursor, setRetryCursor] = useState<string | null>(null);
+  const submitting = useRef(false);
+  const requestId = useRef(0);
 
-  const fetchEntries = useCallback(async () => {
+  const fetchEntries = useCallback(async (next?: string) => {
+    const id = ++requestId.current;
     setIsLoading(true);
-    setError(null);
+    setListError(null);
     try {
-      const data = await guestbookService.getEntries();
-      setEntries(data.entries);
+      const data = await guestbookService.getEntries(next);
+      if (id !== requestId.current) return;
+      setEntries((previous) => next ? [...previous, ...data.entries] : data.entries);
+      setCursor(data.nextCursor);
+      setRetryCursor(null);
     } catch {
-      setError("목록을 불러오지 못했습니다.");
+      if (id !== requestId.current) return;
+      setRetryCursor(next ?? null);
+      setListError("목록을 불러오지 못했습니다.");
     } finally {
-      setIsLoading(false);
+      if (id === requestId.current) setIsLoading(false);
     }
   }, []);
 
-  const addEntry = useCallback(
-    async (name: string, password: string, comment: string): Promise<boolean> => {
-      setIsSubmitting(true);
-      setError(null);
-      try {
-        await guestbookService.addEntry(name, password, comment);
-        await fetchEntries();
-        return true;
-      } catch (err) {
-        const message = err instanceof Error ? err.message : "등록에 실패했습니다.";
-        setError(message);
-        return false;
-      } finally {
-        setIsSubmitting(false);
-      }
-    },
-    [fetchEntries]
-  );
+  const addEntry = useCallback(async (name: string, password: string, comment: string): Promise<boolean> => {
+    if (submitting.current) return false;
+    submitting.current = true;
+    setIsSubmitting(true);
+    setFormError(null);
+    try {
+      await guestbookService.addEntry(name, password, comment);
+      await fetchEntries();
+      return true;
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "등록에 실패했습니다.");
+      return false;
+    } finally {
+      submitting.current = false;
+      setIsSubmitting(false);
+    }
+  }, [fetchEntries]);
 
-  const deleteEntry = useCallback(
-    async (id: string, password: string): Promise<{ success: boolean; error?: string }> => {
-      try {
-        await guestbookService.deleteEntry(id, password);
-        setEntries((prev) => prev.filter((e) => e.id !== id));
-        return { success: true };
-      } catch (err) {
-        const message = err instanceof Error ? err.message : "삭제에 실패했습니다.";
-        return { success: false, error: message };
-      }
-    },
-    []
-  );
+  const deleteEntry = useCallback(async (id: string, password: string): Promise<DeleteResultType> => {
+    try {
+      await guestbookService.deleteEntry(id, password);
+      setEntries((previous) => previous.filter((entry) => entry.id !== id));
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : "삭제에 실패했습니다." };
+    }
+  }, []);
 
-  return { entries, isLoading, isSubmitting, error, fetchEntries, addEntry, deleteEntry };
+  return { entries, cursor, isLoading, isSubmitting, listError, formError, retryCursor, fetchEntries, addEntry, deleteEntry };
 }

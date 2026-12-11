@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { db } from "@/utils/firebase";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getAggregateFromServer, sum } from "firebase/firestore";
 import { NextResponse } from "next/server";
 import type { TotalViewCountResponseType, ErrorResponseType } from "../view.types";
 
@@ -9,11 +9,8 @@ export async function GET(): Promise<
   NextResponse<TotalViewCountResponseType | ErrorResponseType>
 > {
   try {
-    const snapshot = await getDocs(collection(db, "view"));
-    const total = snapshot.docs.reduce(
-      (acc, doc) => acc + (doc.data() as { count: number }).count,
-      0
-    );
+    const snapshot = await getAggregateFromServer(collection(db, "view"), { total: sum("count") });
+    const total = snapshot.data().total;
 
     return NextResponse.json({ total });
   } catch (error) {

@@ -1,12 +1,9 @@
-const current = new Date();
-const todayDate = `${current.getFullYear()}-${current.getMonth() + 1}-${current.getDate()}`;
-const calcBetweenDate = (start: string, end: string) => {
-  const diffInTime = new Date(end).getTime() - new Date(start).getTime();
-  const diffInDays = diffInTime / (1000 * 60 * 60 * 24);
-  return diffInDays;
-};
-export const date = { todayDate, calcBetweenDate };
+const SEOUL_DATE = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", year: "numeric", month: "numeric", day: "numeric" });
 
-export function getDateString(d: Date = new Date()): string {
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+export function getDateString(value: Date = new Date()): string {
+  const parts = SEOUL_DATE.formatToParts(value);
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  const day = parts.find((part) => part.type === "day")?.value;
+  return `${year}-${month}-${day}`;
 }

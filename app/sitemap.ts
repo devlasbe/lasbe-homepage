@@ -11,7 +11,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [
     {
       url: SEO.SITE_URL,
-      lastModified: new Date(),
       changeFrequency: "yearly",
       priority: 1,
     },
