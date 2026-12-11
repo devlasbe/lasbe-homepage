@@ -23,11 +23,12 @@ type NotionViewerPropsType = {
 
 export default function NotionViewer({ notionUrl, onStateChange }: NotionViewerPropsType) {
   const [fetchState, setFetchState] = useState<FetchStateType>("loading");
+  const [retryCount, setRetryCount] = useState(0);
   const [recordMap, setRecordMap] = useState<ExtendedRecordMap | null>(null);
 
   const pageId = useMemo(() => parseNotionPageId(notionUrl), [notionUrl]);
 
-  useEffect(() => {
+  useEffect(function loadNotionPage() {
     setFetchState("loading");
     onStateChange?.("loading");
 
@@ -42,12 +43,12 @@ export default function NotionViewer({ notionUrl, onStateChange }: NotionViewerP
         setFetchState("error");
         onStateChange?.("error");
       });
-  }, [pageId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pageId, retryCount, onStateChange]);
 
   if (fetchState === "loading") {
     return (
       <div className="flex items-center justify-center h-full">
-        <span className="text-system-body">로딩 중...</span>
+        <span className="text-system-body">불러오는 중...</span>
       </div>
     );
   }
@@ -56,6 +57,7 @@ export default function NotionViewer({ notionUrl, onStateChange }: NotionViewerP
     return (
       <div className="flex flex-col items-center justify-center h-full gap-3">
         <span className="text-system-body">페이지를 불러올 수 없습니다.</span>
+        <button className="win95-raised bg-gray-300 px-3 py-1 text-system-body" onClick={() => setRetryCount((count) => count + 1)}>다시 시도</button>
         <a
           href={notionUrl}
           target="_blank"

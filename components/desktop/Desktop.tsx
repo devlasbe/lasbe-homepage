@@ -25,7 +25,11 @@ import Window from "./Window";
 import Taskbar from "./Taskbar";
 import SpaceBackground from "./SpaceBackground";
 import CrtOverlay from "./CrtOverlay";
-import WindowTransitionOverlay, { recordWindowLaunch } from "./WindowTransitionOverlay";
+import { useOpenWindow } from "@/hooks/useOpenWindow";
+import WindowTransitionOverlay from "./WindowTransitionOverlay";
+
+type ContextMenuStateType = { x: number; y: number; items: ContextMenuItemType[] };
+type LiveDragPositionType = { id: string; x: number; y: number };
 
 const WARP_DESKTOP_MS = 900;
 const WARP_MOBILE_MS = 400;
@@ -59,7 +63,7 @@ export default function Desktop() {
 }
 
 function DesktopContent() {
-  const { windows, openWindow, closeWindow, minimizeWindow, maximizeWindow, restoreWindow } = useWindowManager();
+  const { windows, closeWindow, minimizeWindow, maximizeWindow, restoreWindow, cascadeWindows } = useWindowManager();
   const { setWindows } = useWindowContext();
   useWindowHistory();
   useEffect(function adjustInitialWindowLayout() {
@@ -70,8 +74,8 @@ function DesktopContent() {
     });
   }, [setWindows]);
   const [isBootComplete, setIsBootComplete] = useState(false);
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; items: ContextMenuItemType[] } | null>(null);
-  const [liveDragPos, setLiveDragPos] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [contextMenu, setContextMenu] = useState<ContextMenuStateType | null>(null);
+  const [liveDragPos, setLiveDragPos] = useState<LiveDragPositionType | null>(null);
   const { isMobile } = useBreakpoint();
   const reducedMotion = useReducedMotion();
   const { active: screenSaverActive, preview: previewScreenSaver } = useScreenSaver(isBootComplete && !isMobile && !reducedMotion);
@@ -100,14 +104,11 @@ function DesktopContent() {
 
   const visibleConfigs = useVisibleWindowConfigs();
 
-  const openConfig = (config: WindowConfigType, element: HTMLElement) => {
-    if (!windows.some((win) => win.id === config.id)) recordWindowLaunch(element);
-    openWindow(config);
-  };
+  const openConfig = useOpenWindow();
 
   const openNamedWindow = (id: string) => {
     const config = visibleConfigs.find((item) => item.id === id);
-    if (config) openWindow(config);
+    if (config) openConfig(config);
   };
 
   const openExternal = (url: string) => {
@@ -118,6 +119,7 @@ function DesktopContent() {
     const items: ContextMenuItemType[] = [
       { label: MENU_LABELS.refresh, action: () => window.location.reload() },
       { label: MENU_LABELS.arrange, action: () => { resetPositions(); setLiveDragPos(null); } },
+      ...(isMobile === false ? [{ label: MENU_LABELS.cascade, action: cascadeWindows, disabled: windows.every((win) => win.state === "minimized") }] : []),
       { label: MENU_LABELS.preview, action: previewScreenSaver, disabled: reducedMotion, separatorBefore: true },
       ...DESKTOP_LINKS.map((link, index) => ({
         label: link.label,
@@ -206,7 +208,7 @@ function DesktopContent() {
               return (
                 <Draggable
                   key={`${cfg.id}-${windowHeight}`}
-                  nodeRef={nodeRef as React.RefObject<HTMLElement | null>}
+                  nodeRef={nodeRef}
                   bounds="parent"
                   position={getCurrentPos(cfg.id, index)}
                   onStart={(_e: DraggableEvent, _data: DraggableData) => {

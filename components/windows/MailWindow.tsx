@@ -1,22 +1,48 @@
 "use client";
 
-import { useState } from "react";
+import { ICON_SIZE } from "@/constants/iconSizes";
+import { useEffect, useRef, useState } from "react";
 import { profile } from "@/constants/profile";
 import { Win95StatusBar, Win95Button } from "../ui";
 import { Icon } from "@/components/ui/icon";
 
 const email = profile.mail;
+const NOTICE_DURATION_MS = 3000;
 
 export default function MailWindow() {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
-  const [sent, setSent] = useState(false);
+  const [notice, setNotice] = useState("");
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(function clearNoticeTimerOnUnmount() {
+    return () => {
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    };
+  }, []);
+
+  const showNotice = (message: string) => {
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    setNotice(message);
+    noticeTimerRef.current = setTimeout(() => {
+      setNotice("");
+      noticeTimerRef.current = null;
+    }, NOTICE_DURATION_MS);
+  };
 
   const handleSend = () => {
     const mailto = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     window.open(mailto);
-    setSent(true);
-    setTimeout(() => setSent(false), 3000);
+    showNotice("메일 앱을 열도록 요청했습니다.");
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      showNotice("이메일 주소를 복사했습니다.");
+    } catch {
+      showNotice("이메일 주소를 복사하지 못했습니다.");
+    }
   };
 
   return (
@@ -24,26 +50,18 @@ export default function MailWindow() {
       {/* Toolbar */}
       <div className="flex items-center gap-2 px-2 py-1 border-b-2 border-gray-500 bg-gray-300 flex-shrink-0">
         <Win95Button size="lg" weight="bold" className="flex items-center gap-1" onClick={handleSend}>
-          <Icon.Sendmail2001 style={{ width: 16, height: 16, display: "block" }} />
+          <Icon.Sendmail2001 aria-hidden="true" style={{ width: ICON_SIZE.SMALL, height: ICON_SIZE.SMALL, display: "block" }} />
           <span>보내기(S)</span>
         </Win95Button>
-        {sent && (
-          <span className="flex items-center gap-1 text-system-body text-green-500">
-            <Icon.Tick style={{ width: 14, height: 14, display: "block" }} />
-            메일 앱이 열렸습니다.
-          </span>
-        )}
+        {notice && <span role="status" className="text-system-body">{notice}</span>}
       </div>
 
       {/* Header fields */}
       <div className="border-b-2 border-gray-500 flex-shrink-0">
         <div className="flex items-center px-2 py-1 border-b border-gray-200">
           <span className="text-system-body w-20 shrink-0">받는 사람:</span>
-          <span className="text-system-body text-blue-900">{email}</span>
-        </div>
-        <div className="flex items-center px-2 py-1 border-b border-gray-200">
-          <span className="text-system-body w-20 shrink-0">참조(C):</span>
-          <span className="text-system-body text-gray-500"></span>
+          <span className="text-system-body text-blue-900 break-all">{email}</span>
+          <Win95Button className="ml-2" onClick={handleCopy}>복사</Win95Button>
         </div>
         <div className="flex items-center px-2 py-1">
           <span className="text-system-body w-20 shrink-0">제목(U):</span>
@@ -55,20 +73,6 @@ export default function MailWindow() {
             placeholder="제목을 입력해 주세요"
           />
         </div>
-      </div>
-
-      {/* Format toolbar */}
-      <div className="flex items-center gap-1 px-2 py-0.5 border-b border-gray-500 bg-gray-300 text-system-caption flex-shrink-0">
-        <select className="win95-sunken bg-white text-system-caption px-1">
-          <option>굴림체</option>
-        </select>
-        <select className="win95-sunken bg-white text-system-caption px-1 w-12">
-          <option>10</option>
-        </select>
-        <div className="w-px h-4 bg-gray-500 mx-1" />
-        <Win95Button weight="bold">B</Win95Button>
-        <Win95Button className="italic">I</Win95Button>
-        <Win95Button className="underline">U</Win95Button>
       </div>
 
       {/* Body */}

@@ -15,7 +15,9 @@ export function useStartMenuContext() {
   return ctx;
 }
 
-export function StartMenuProvider({ children }: { children: React.ReactNode }) {
+type StartMenuProviderPropsType = { children: React.ReactNode };
+
+export function StartMenuProvider({ children }: StartMenuProviderPropsType) {
   const [isStartMenuOpen, setIsStartMenuOpen] = useState(false);
   return (
     <StartMenuContext.Provider value={{ isStartMenuOpen, setIsStartMenuOpen }}>

@@ -1,8 +1,6 @@
 import React from "react";
 
-type Win95InputPropsType = {
-  className?: string;
-} & React.InputHTMLAttributes<HTMLInputElement>;
+type Win95InputPropsType = React.InputHTMLAttributes<HTMLInputElement>;
 
 export function Win95Input({ className, ...rest }: Win95InputPropsType) {
   return (

@@ -4,6 +4,7 @@ import { project } from "@/constants/project";
 export const MENU_LABELS = {
   refresh: "새로 고침",
   arrange: "아이콘 정렬",
+  cascade: "계단식 정렬",
   preview: "화면 보호기 미리 보기",
   properties: "속성",
   open: "열기",

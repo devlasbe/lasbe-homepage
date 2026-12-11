@@ -1,35 +1,20 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { ICON_SIZE } from "@/constants/iconSizes";
 import Link from "next/link";
 import Image from "next/image";
 import { Icon } from "@/components/ui/icon";
 import { Win95StatusBar, Win95AddressBar, Win95Button } from "../ui";
 import { githubService } from "@/services/githubService";
 import type { GithubProfileType, GithubRepoType } from "@/services/githubService";
+import { LANG_COLORS } from "@/constants/github";
 import { profile } from "@/constants/profile";
 
 // ── GitHub API ──
 const GITHUB_USERNAME = profile.github.username;
 const REPO_COUNT = 6;
 const GITHUB_PROFILE_URL = profile.github.url;
-
-// ── 언어 색상 ──
-const LANG_COLORS: Record<string, string> = {
-  TypeScript: "#3178c6",
-  JavaScript: "#f1e05a",
-  Python: "#3572A5",
-  Java: "#b07219",
-  Go: "#00ADD8",
-  Rust: "#dea584",
-  CSS: "#563d7c",
-  HTML: "#e34c26",
-  Shell: "#89e051",
-  Vue: "#41b883",
-  Svelte: "#ff3e00",
-  Kotlin: "#A97BFF",
-  Swift: "#F05138",
-};
 
 type FetchStateType = "idle" | "loading" | "success" | "error";
 
@@ -54,7 +39,7 @@ export default function GithubWindow() {
     }
   }, []);
 
-  useEffect(() => {
+  useEffect(function fetchGithubData() {
     fetchData();
   }, [fetchData]);
 
@@ -72,14 +57,14 @@ export default function GithubWindow() {
       <div className="flex-1 overflow-y-auto bg-gray-300 win95-sunken">
         {fetchState === "loading" && (
           <div className="flex flex-col items-center justify-center h-full gap-3">
-            <Icon.Explorer100 width={32} height={32} className="animate-pulse" />
-            <p className="text-system-body text-gray-700">GitHub에서 데이터를 불러오는 중...</p>
+            <Icon.Explorer100 aria-hidden="true" width={ICON_SIZE.LARGE} height={ICON_SIZE.LARGE} className="animate-pulse" />
+            <p className="text-system-body text-gray-700">불러오는 중...</p>
           </div>
         )}
 
         {fetchState === "error" && (
           <div className="flex flex-col items-center justify-center h-full gap-3">
-            <Icon.Warning width={32} height={32} />
+            <Icon.Warning aria-hidden="true" width={ICON_SIZE.LARGE} height={ICON_SIZE.LARGE} />
             <p className="text-system-body text-red-900">데이터를 불러오지 못했습니다.</p>
             <Win95Button size="lg" onClick={fetchData}>
               다시 시도
@@ -94,12 +79,12 @@ export default function GithubWindow() {
               <legend className="px-1 text-system-caption font-bold">프로필</legend>
               <div className="flex gap-2 items-center">
                 {/* Avatar */}
-                <div className="win95-raised shrink-0 overflow-hidden bg-gray-500" style={{ width: 48, height: 48 }}>
+                <div className="win95-raised shrink-0 overflow-hidden bg-gray-500" style={{ width: ICON_SIZE.EXTRA_LARGE, height: ICON_SIZE.EXTRA_LARGE }}>
                   <Image
                     src={profile.avatar_url}
                     alt={profile.login}
-                    width={48}
-                    height={48}
+                    width={ICON_SIZE.EXTRA_LARGE}
+                    height={ICON_SIZE.EXTRA_LARGE}
                     className="object-cover w-full h-full"
                   />
                 </div>
@@ -171,21 +156,19 @@ export default function GithubWindow() {
 
             {/* Footer */}
             <div className="text-center pt-2 border-t-2 border-gray-500">
-              <Link href={GITHUB_PROFILE_URL} target="_blank">
-                <Win95Button size="lg">
-                  <Icon.Explorer100 width={16} height={16} className="inline mr-1" />
+              <Win95Button href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer" size="lg">
+                  <Icon.Explorer100 aria-hidden="true" width={ICON_SIZE.SMALL} height={ICON_SIZE.SMALL} className="inline mr-1" />
                   GitHub에서 열기
                 </Win95Button>
-              </Link>
             </div>
           </div>
         )}
       </div>
 
       <Win95StatusBar>
-        <span>{fetchState === "loading" ? "연결 중..." : fetchState === "error" ? "연결 실패" : "완료"}</span>
+        <span>{fetchState === "loading" ? "불러오는 중..." : fetchState === "error" ? "연결 실패" : "완료"}</span>
         <span className="flex items-center gap-1">
-          <Icon.Explorer100 width={16} height={16} />
+          <Icon.Explorer100 aria-hidden="true" width={ICON_SIZE.SMALL} height={ICON_SIZE.SMALL} />
           GitHub
         </span>
       </Win95StatusBar>

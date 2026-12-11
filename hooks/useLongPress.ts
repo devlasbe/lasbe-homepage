@@ -6,9 +6,11 @@ import type { TouchEvent } from "react";
 const LONG_PRESS_MS = 500;
 const MAX_MOVEMENT_PX = 10;
 
+type LongPressPositionType = { x: number; y: number };
+
 export function useLongPress(onLongPress: (x: number, y: number, element: HTMLElement) => void) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const start = useRef<{ x: number; y: number } | null>(null);
+  const start = useRef<LongPressPositionType | null>(null);
   const consumed = useRef(false);
 
   const cancel = () => {

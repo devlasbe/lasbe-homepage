@@ -1,19 +1,14 @@
+import { MailWindow, ReadmeWindow, GithubWindow, ResumeWindow, GuestbookWindow, BlogWindow, MyProfileWindow, NotionRenderTestWindow, ProjectWindow } from "@/components/windows/WindowContents";
 import type { ComponentType, SVGProps, ReactNode } from "react";
+import type { WindowSizeType } from "@/components/contexts/windowContext";
 import type { AppConfigType } from "@/components/contexts/configContext";
 import { Icon } from "@/components/ui/icon";
-import MailWindow from "@/components/windows/MailWindow";
-import ReadmeWindow from "@/components/windows/ReadmeWindow";
-import GithubWindow from "@/components/windows/GithubWindow";
-import ResumeWindow from "@/components/windows/ResumeWindow";
-import GuestbookWindow from "@/components/windows/GuestbookWindow";
-import BlogWindow from "@/components/windows/BlogWindow";
-import OpenFranchiseWindow from "@/components/windows/OpenFranchiseWindow";
-import ShapicWindow from "@/components/windows/ShapicWindow";
-import KoreaDebtClockWindow from "@/components/windows/KoreaDebtClockWindow";
-import FreeLogiWindow from "@/components/windows/FreeLogiWindow";
-import FilmModeWindow from "@/components/windows/FilmModeWindow";
-import MyProfileWindow from "@/components/windows/MyProfileWindow";
-import NotionRenderTestWindow from "@/components/windows/NotionRenderTestWindow";
+
+
+
+
+
+
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -22,7 +17,7 @@ export type WindowConfigType = {
   label: string;
   icon: IconType;
   title: string;
-  defaultSize: { width: number; height: number };
+  defaultSize: WindowSizeType;
   content: ReactNode;
   readmeDesc: string;
   isHidden?: boolean;
@@ -98,7 +93,7 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
     icon: Icon.Ie,
     title: "오픈프차 - 프랜차이즈 창업 정보 서비스",
     defaultSize: { width: 540, height: 500 },
-    content: <OpenFranchiseWindow />,
+    content: <ProjectWindow projectKey="OPEN_FRANCHISE" />,
     readmeDesc: "프랜차이즈 창업 정보를 한눈에 확인하는 풀스택 사이드 프로젝트",
   },
   {
@@ -107,7 +102,7 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
     icon: Icon.Mspaint,
     title: "Shapic - SNS 이미지 최적화 앱",
     defaultSize: { width: 540, height: 520 },
-    content: <ShapicWindow />,
+    content: <ProjectWindow projectKey="SHAPIC" />,
     readmeDesc: "SNS용 이미지 크기 조절과 변환 데스크톱 앱 (Electron)",
   },
   {
@@ -117,7 +112,7 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
     icon: Icon.Calculator,
     title: "K-머니 - 대한민국 국가부채",
     defaultSize: { width: 560, height: 560 },
-    content: <KoreaDebtClockWindow />,
+    content: <ProjectWindow projectKey="KOREA_DEBT_CLOCK" />,
     readmeDesc: "대한민국 국가부채를 실시간 보간으로 시각화한 대시보드",
   },
   {
@@ -126,7 +121,7 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
     icon: Icon.KeyboardMouse,
     title: "FreeLogi - Logitech 마우스 버튼 매핑",
     defaultSize: { width: 560, height: 560 },
-    content: <FreeLogiWindow />,
+    content: <ProjectWindow projectKey="FREE_LOGI" />,
     readmeDesc: "Logitech 마우스 버튼을 단축키로 매핑하는 macOS 메뉴바 앱 (Swift)",
   },
   {
@@ -135,7 +130,7 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
     icon: Icon.Camera,
     title: "Film Mode - 필름 카메라",
     defaultSize: { width: 560, height: 560 },
-    content: <FilmModeWindow />,
+    content: <ProjectWindow projectKey="FILM_MODE" />,
     readmeDesc: "필름 시뮬레이션으로 촬영하는 필름 카메라 앱 (iOS·Android)",
   },
   {

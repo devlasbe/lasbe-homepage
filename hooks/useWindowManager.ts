@@ -2,7 +2,8 @@
 
 import { useCallback } from "react";
 import { useWindowContext } from "@/components/contexts/windowContext";
-import type { WindowStateType, OpenWindowConfigType, WindowType } from "@/components/contexts/windowContext";
+import type { WindowStateType, OpenWindowConfigType, WindowType, WindowPositionType, WindowSizeType } from "@/components/contexts/windowContext";
+import { WINDOW_CONFIGS } from "@/constants/windowConfigs";
 import { analytics } from "@/utils/analytics";
 
 // ── 창 레이아웃 ──
@@ -15,11 +16,10 @@ const DEFAULT_POSITION = 50;
 export const DEFAULT_Z_INDEX = 99;
 export const DEFAULT_VIEWPORT = { width: 1280, height: 900 };
 
-type SizeType = { width: number; height: number };
 type HistoryEntryType = { winIdx: number; winId: string | null };
-type CreateWindowOptionsType = { openCount: number; zIndex: number; historyIdx: number; viewport: SizeType };
+type CreateWindowOptionsType = { openCount: number; zIndex: number; historyIdx: number; viewport: WindowSizeType };
 
-export function getResponsiveLayout(defaultSize: SizeType, viewport: SizeType) {
+export function getResponsiveLayout(defaultSize: WindowSizeType, viewport: WindowSizeType) {
   let size = defaultSize;
   if (viewport.width >= MOBILE_BREAKPOINT && viewport.width < TABLET_BREAKPOINT) {
     size = {
@@ -93,7 +93,7 @@ export function getHistoryEntry(): HistoryEntryType {
   return entry;
 }
 
-export function getViewport(): SizeType {
+export function getViewport(): WindowSizeType {
   const viewport = { width: window.innerWidth, height: window.innerHeight };
   return viewport;
 }
@@ -164,10 +164,11 @@ export const useWindowManager = () => {
 
   const restoreWindow = useCallback(
     (id: string) => {
+      const state: WindowStateType = getViewport().width < MOBILE_BREAKPOINT ? "maximized" : "normal";
       setWindows((prev) => {
         const maxZ = prev.reduce((max, w) => Math.max(max, w.zIndex), 99);
         const restored = prev.map((w) =>
-          w.id === id ? { ...w, state: "normal" as WindowStateType, zIndex: maxZ + 1 } : w
+          w.id === id ? { ...w, state, zIndex: maxZ + 1 } : w
         );
         return rankHistoryIdx(restored);
       });
@@ -200,15 +201,39 @@ export const useWindowManager = () => {
     [setWindows]
   );
 
+  const cascadeWindows = useCallback(() => {
+    setWindows((previous) => {
+      const visible = previous.filter((win) => win.state !== "minimized").sort(compareStacking);
+      const viewport = getViewport();
+      const updated = previous.map((win) => {
+        const index = visible.findIndex((item) => item.id === win.id);
+        const config = WINDOW_CONFIGS.find((item) => item.id === win.id);
+        if (index < 0 || config === undefined) return win;
+        const layout = getResponsiveLayout(config.defaultSize, viewport);
+        const maxX = Math.max(0, viewport.width - layout.size.width);
+        const maxY = Math.max(0, viewport.height - TASKBAR_HEIGHT - layout.size.height);
+        const baseX = Math.min(DEFAULT_POSITION, maxX);
+        const baseY = Math.min(DEFAULT_POSITION, maxY);
+        const maxHorizontalSteps = Math.floor((maxX - baseX) / CASCADE_OFFSET);
+        const maxVerticalSteps = Math.floor((maxY - baseY) / CASCADE_OFFSET);
+        const maxSteps = Math.max(0, Math.min(maxHorizontalSteps, maxVerticalSteps));
+        const offset = (index % (maxSteps + 1)) * CASCADE_OFFSET;
+        const state: WindowStateType = "normal";
+        return { ...win, state, size: layout.size, position: { x: baseX + offset, y: baseY + offset }, prevPosition: undefined, prevSize: undefined };
+      });
+      return updated;
+    });
+  }, [setWindows]);
+
   const updatePosition = useCallback(
-    (id: string, position: { x: number; y: number }) => {
+    (id: string, position: WindowPositionType) => {
       setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, position } : w)));
     },
     [setWindows]
   );
 
   const updateSize = useCallback(
-    (id: string, size: { width: number; height: number }) => {
+    (id: string, size: WindowSizeType) => {
       setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, size } : w)));
     },
     [setWindows]
@@ -222,6 +247,7 @@ export const useWindowManager = () => {
     restoreWindow,
     maximizeWindow,
     focusWindow,
+    cascadeWindows,
     updatePosition,
     updateSize,
   };

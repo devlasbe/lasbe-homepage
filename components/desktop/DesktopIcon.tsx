@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ICON_SIZE } from "@/constants/iconSizes";
 import { useLongPress } from "@/hooks/useLongPress";
 import type { ComponentType, SVGProps } from "react";
 
@@ -39,6 +40,13 @@ export default function DesktopIcon({ icon: IconComponent, label, onDoubleClick,
     <div
       className="flex flex-col items-center gap-0.5 w-20 md:w-24 cursor-pointer select-none"
       tabIndex={0}
+      role="button"
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onDoubleClick(event.currentTarget);
+        }
+      }}
       onClick={handleClick}
       onDoubleClick={handleDoubleClick}
       onTouchStart={longPress.onTouchStart}
@@ -52,7 +60,7 @@ export default function DesktopIcon({ icon: IconComponent, label, onDoubleClick,
       onBlur={handleBlur}
     >
       <div className="relative p-1">
-        <IconComponent style={{ width: 32, height: 32, display: "block" }} />
+        <IconComponent aria-hidden="true" style={{ width: ICON_SIZE.LARGE, height: ICON_SIZE.LARGE, display: "block" }} />
         {selected && <span aria-hidden="true" className="desktop-icon-selection pointer-events-none absolute inset-1" />}
       </div>
       <span

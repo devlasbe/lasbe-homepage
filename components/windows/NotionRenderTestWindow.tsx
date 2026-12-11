@@ -26,7 +26,7 @@ export default function NotionRenderTestWindow() {
       <Win95StatusBar>
         <span>
           {fetchState === "loading"
-            ? "연결 중..."
+            ? "불러오는 중..."
             : fetchState === "error"
               ? "오류"
               : "완료"}
