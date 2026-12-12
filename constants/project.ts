@@ -116,6 +116,7 @@ export const project = {
   },
   COFFEE_GAME: {
     title: "커피 게임",
+    icon: "/coffee-game/icon.png",
     period: "2026.12~",
     desc: "여러 명이 간단하게 커피 내기를 하는 웹 파티게임이다.",
     subDesc: [
@@ -147,5 +148,5 @@ export const projectWindows = {
   FREE_LOGI: { data: project.FREE_LOGI, icon: "🖱️", subtitle: "Logitech 마우스 버튼 매핑 앱", status: "🖱️ macOS 메뉴바 앱", statusLabel: "FreeLogi", links: project.FREE_LOGI.readme ? [{ href: project.FREE_LOGI.readme, label: "📂 GitHub 저장소" }] : [] },
   KOREA_DEBT_CLOCK: { data: project.KOREA_DEBT_CLOCK, icon: "💸", subtitle: "국가부채 실시간 대시보드", status: "💸 dashboard.lasbe.kr", statusLabel: "K-머니", links: project.KOREA_DEBT_CLOCK.link ? [{ href: project.KOREA_DEBT_CLOCK.link, label: "🌐 서비스 방문하기" }] : [] },
   FILM_MODE: { data: project.FILM_MODE, subtitle: "필름 카메라 앱", status: "📷 iOS · Android", statusLabel: "Film Mode", links: [] },
-  COFFEE_GAME: { data: project.COFFEE_GAME, icon: "☕", subtitle: "커피 내기 파티게임", status: "☕ game.lasbe.kr", statusLabel: "커피 게임", links: [{ href: project.COFFEE_GAME.link, label: "🌐 서비스 방문하기" }] },
+  COFFEE_GAME: { data: project.COFFEE_GAME, subtitle: "커피 내기 파티게임", status: "☕ game.lasbe.kr", statusLabel: "커피 게임", links: [{ href: project.COFFEE_GAME.link, label: "🌐 서비스 방문하기" }] },
 };

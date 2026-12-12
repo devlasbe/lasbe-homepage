@@ -3,6 +3,7 @@ import type { ComponentType, SVGProps, ReactNode } from "react";
 import type { WindowSizeType } from "@/components/contexts/windowContext";
 import type { AppConfigType } from "@/components/contexts/configContext";
 import { Icon } from "@/components/ui/icon";
+import { project } from "@/constants/project";
 
 
 
@@ -11,6 +12,14 @@ import { Icon } from "@/components/ui/icon";
 
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
+
+function CoffeeGameIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...props} viewBox="0 0 1 1">
+      <image href={project.COFFEE_GAME.icon} width="1" height="1" style={{ imageRendering: "pixelated" }} />
+    </svg>
+  );
+}
 
 export type WindowConfigType = {
   id: string;
@@ -136,7 +145,7 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
   {
     id: "coffee-game",
     label: "커피 게임",
-    icon: Icon.Joy102,
+    icon: CoffeeGameIcon,
     title: "커피 게임 - 커피 내기 파티게임",
     defaultSize: { width: 540, height: 500 },
     content: <ProjectWindow projectKey="COFFEE_GAME" />,
