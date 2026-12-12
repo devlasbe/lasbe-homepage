@@ -31,4 +31,5 @@ export const WINDOW_LINKS: Record<string, WindowLinksType> = {
   openfranchise: { site: project.OPEN_FRANCHISE.link, github: project.OPEN_FRANCHISE.readme },
   shapic: { site: project.SHAPIC.link, github: project.SHAPIC.readme },
   "free-logi": { site: project.FREE_LOGI.link, github: project.FREE_LOGI.readme },
+  "coffee-game": { site: project.COFFEE_GAME.link },
 };

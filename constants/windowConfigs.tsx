@@ -134,6 +134,15 @@ export const WINDOW_CONFIGS: WindowConfigType[] = [
     readmeDesc: "필름 시뮬레이션으로 촬영하는 필름 카메라 앱 (iOS·Android)",
   },
   {
+    id: "coffee-game",
+    label: "커피 게임",
+    icon: Icon.Joy102,
+    title: "커피 게임 - 커피 내기 파티게임",
+    defaultSize: { width: 540, height: 500 },
+    content: <ProjectWindow projectKey="COFFEE_GAME" />,
+    readmeDesc: "여러 명이 함께 커피 내기를 하는 웹 파티게임",
+  },
+  {
     id: "notion-render-test",
     label: "노션 렌더러",
     icon: Icon.Joy110,
