@@ -12,6 +12,10 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      height: {
+        screenshot: "440px",
+        "screenshot-md": "360px",
+      },
       keyframes: {
         "crt-power": {
           "0%": { transform: "scaleY(0.002)" },

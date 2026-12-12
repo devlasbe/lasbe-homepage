@@ -114,6 +114,31 @@ export const project = {
       },
     ],
   },
+  COFFEE_GAME: {
+    title: "커피 게임",
+    period: "2026.12~",
+    desc: "여러 명이 간단하게 커피 내기를 하는 웹 파티게임이다.",
+    subDesc: [
+      "설치와 가입 없이 링크나 QR 코드로 휴대폰 브라우저에서 입장",
+      "한 방에 최대 12명 참여",
+      "방장이 미니게임을 선택하면 모두 같은 게임에 참여",
+      "게임 종료 후 모든 참가자에게 같은 점수 순위 표시",
+      "6개 언어 지원",
+    ],
+    architecture: [
+      "홈서버에서 Next.js를 Express로 감싸고 같은 프로세스에서 PeerJS WebSocket 시그널링 서버 실행",
+      "서버는 참가자 간 연결을 위한 시그널링만 처리",
+      "연결 후 게임 데이터는 서버를 거치지 않고 WebRTC로 호스트 브라우저에 전달",
+      "호스트 브라우저가 판정, 점수, 진행을 처리",
+    ],
+    screenshots: [
+      { src: "/projects/coffee-game/lobby.jpg", alt: "참가자와 게임 선택이 표시된 대기실", width: 402, height: 880 },
+      { src: "/projects/coffee-game/race.jpg", alt: "카트 레이스 게임 진행 화면", width: 402, height: 880 },
+      { src: "/projects/coffee-game/results.jpg", alt: "카트 레이스 순위와 기록 화면", width: 402, height: 880 },
+    ],
+    stack: ["NextJS", "React", "TypeScript", "Tailwind CSS", "Express", "PeerJS", "WebRTC", "Docker"],
+    link: "https://game.lasbe.kr",
+  },
 };
 
 export const projectWindows = {
@@ -122,4 +147,5 @@ export const projectWindows = {
   FREE_LOGI: { data: project.FREE_LOGI, icon: "🖱️", subtitle: "Logitech 마우스 버튼 매핑 앱", status: "🖱️ macOS 메뉴바 앱", statusLabel: "FreeLogi", links: project.FREE_LOGI.readme ? [{ href: project.FREE_LOGI.readme, label: "📂 GitHub 저장소" }] : [] },
   KOREA_DEBT_CLOCK: { data: project.KOREA_DEBT_CLOCK, icon: "💸", subtitle: "국가부채 실시간 대시보드", status: "💸 dashboard.lasbe.kr", statusLabel: "K-머니", links: project.KOREA_DEBT_CLOCK.link ? [{ href: project.KOREA_DEBT_CLOCK.link, label: "🌐 서비스 방문하기" }] : [] },
   FILM_MODE: { data: project.FILM_MODE, subtitle: "필름 카메라 앱", status: "📷 iOS · Android", statusLabel: "Film Mode", links: [] },
+  COFFEE_GAME: { data: project.COFFEE_GAME, icon: "☕", subtitle: "커피 내기 파티게임", status: "☕ game.lasbe.kr", statusLabel: "커피 게임", links: [{ href: project.COFFEE_GAME.link, label: "🌐 서비스 방문하기" }] },
 };

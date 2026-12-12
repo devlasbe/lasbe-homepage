@@ -38,6 +38,12 @@ export default function ProjectWindow({ projectKey }: ProjectWindowPropsType) {
             <p className="font-bold text-system-body border-b border-gray-500 pb-0.5 mb-2">■ 서비스 소개</p>
             <p className="text-system-body leading-relaxed text-gray-700">{data.desc}</p>
           </section>
+          {"screenshots" in data && <section>
+            <p className="font-bold text-system-body border-b border-gray-500 pb-0.5 mb-2">■ 게임 화면</p>
+            <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory" tabIndex={0} aria-label="게임 화면 갤러리">
+              {data.screenshots.map((screenshot) => <Image key={screenshot.src} src={screenshot.src} alt={screenshot.alt} width={screenshot.width} height={screenshot.height} loading="lazy" className="win95-sunken shrink-0 snap-start w-auto max-w-none h-screenshot md:h-screenshot-md" />)}
+            </div>
+          </section>}
           {"stores" in data && <section>
             <p className="font-bold text-system-body border-b border-gray-500 pb-0.5 mb-2">■ 다운로드</p>
             <div className="flex flex-wrap justify-center gap-x-8 gap-y-3">
@@ -54,6 +60,12 @@ export default function ProjectWindow({ projectKey }: ProjectWindowPropsType) {
               {data.subDesc.map((item) => <li key={item} className="flex items-start gap-1.5 text-system-body text-gray-700"><span className="shrink-0 text-blue-900">▶</span><span>{item}</span></li>)}
             </ul>
           </section>
+          {"architecture" in data && <section>
+            <p className="font-bold text-system-body border-b border-gray-500 pb-0.5 mb-2">■ 기술 구조</p>
+            <ul className="space-y-1">
+              {data.architecture.map((item) => <li key={item} className="flex items-start gap-1.5 text-system-body text-gray-700"><span className="shrink-0 text-blue-900">▶</span><span>{item}</span></li>)}
+            </ul>
+          </section>}
           <section>
             <p className="font-bold text-system-body border-b border-gray-500 pb-0.5 mb-2">■ 기술 스택</p>
             <Win95TechBadgeList items={data.stack} />
