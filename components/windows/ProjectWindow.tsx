@@ -17,17 +17,13 @@ export default function ProjectWindow({ projectKey }: ProjectWindowPropsType) {
     <div className="flex flex-col h-full text-system-body">
       <div className="flex-1 overflow-y-auto bg-white win95-sunken">
         <div className="bg-blue-900 text-white px-4 py-3 flex items-center gap-3">
-          {"icon" in data ? (
-            <Image
-              src={data.icon}
-              alt={`${data.title} 앱 아이콘`}
-              width={APP_ICON_SIZE}
-              height={APP_ICON_SIZE}
-              className="rounded-sm"
-            />
-          ) : (
-            <span className="text-system-icon-lg">{"icon" in config ? config.icon : "📷"}</span>
-          )}
+          <Image
+            src={data.icon}
+            alt={`${data.title} 앱 아이콘`}
+            width={APP_ICON_SIZE}
+            height={APP_ICON_SIZE}
+            className="rounded-sm"
+          />
           <div>
             <p className="font-bold text-system-heading">{data.title}</p>
             <p className="text-system-caption opacity-75">{data.period} · {config.subtitle}</p>

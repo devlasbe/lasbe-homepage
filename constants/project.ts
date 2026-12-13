@@ -1,5 +1,6 @@
 export const project = {
   OPEN_FRANCHISE: {
+    icon: "/open-franchise/icon.png",
     title: "오픈프차",
     period: "2024.11~",
     desc: "창업 전에 프랜차이즈 본사 정보, 브랜드 매출, 가맹점 수, 인테리어 금액, 창업 비용을 확인할 수 있다. 오픈프차는 공정거래위원회의 가맹사업 정보공개서를 사용한다.",
@@ -30,6 +31,7 @@ export const project = {
     readme: "https://github.com/devlasbe/open-franchise-frontend",
   },
   SHAPIC: {
+    icon: "/shapic/icon.png",
     title: "Shapic",
     period: "2025.04~",
     desc: "SNS용 이미지 최적화 데스크톱 앱이다. 33개 SNS 프리셋으로 이미지 크기와 형식을 빠르게 변환한다. 촬영 정보(EXIF)를 담은 프레임을 이미지에 씌울 수 있다.",
@@ -56,6 +58,7 @@ export const project = {
     readme: "https://github.com/devlasbe/shapic",
   },
   KOREA_DEBT_CLOCK: {
+    icon: "/korea-debt-clock/icon.png",
     title: "K-머니",
     period: "2026.07~",
     desc: "대한민국 국가부채(국가채무)가 실시간으로 늘어나는 모습을 보여주는 대시보드입니다. 연 1회 갱신되는 공식 통계를 초당 단위로 보간해 실시간 카운터로 시각화합니다.",
@@ -70,6 +73,7 @@ export const project = {
     readme: undefined,
   },
   FREE_LOGI: {
+    icon: "/free-logi/icon.png",
     title: "FreeLogi",
     period: "2026.10~",
     desc: "Logitech 마우스 버튼을 키보드 단축키로 매핑하는 macOS 메뉴바 앱이다. Logi Options+가 메모리를 많이 사용하는 문제와 오류로 버튼 매핑이 작동하지 않는 문제를 해결하기 위해 만들었다.",
@@ -143,10 +147,10 @@ export const project = {
 };
 
 export const projectWindows = {
-  OPEN_FRANCHISE: { data: project.OPEN_FRANCHISE, icon: "🏪", subtitle: "프랜차이즈 창업 정보 서비스", status: "🏪 openfranchise.kr", statusLabel: "오픈프차", links: project.OPEN_FRANCHISE.link ? [{ href: project.OPEN_FRANCHISE.link, label: "🌐 사이트 열기" }] : [] },
-  SHAPIC: { data: project.SHAPIC, icon: "📸", subtitle: "데스크톱 이미지 최적화 앱", status: "📸 Open Source · GPL-3.0", statusLabel: "Shapic", links: project.SHAPIC.readme ? [{ href: project.SHAPIC.readme, label: "📂 GitHub 저장소" }] : [] },
-  FREE_LOGI: { data: project.FREE_LOGI, icon: "🖱️", subtitle: "Logitech 마우스 버튼 매핑 앱", status: "🖱️ macOS 메뉴바 앱", statusLabel: "FreeLogi", links: project.FREE_LOGI.readme ? [{ href: project.FREE_LOGI.readme, label: "📂 GitHub 저장소" }] : [] },
-  KOREA_DEBT_CLOCK: { data: project.KOREA_DEBT_CLOCK, icon: "💸", subtitle: "국가부채 실시간 대시보드", status: "💸 dashboard.lasbe.kr", statusLabel: "K-머니", links: project.KOREA_DEBT_CLOCK.link ? [{ href: project.KOREA_DEBT_CLOCK.link, label: "🌐 서비스 방문하기" }] : [] },
+  OPEN_FRANCHISE: { data: project.OPEN_FRANCHISE, subtitle: "프랜차이즈 창업 정보 서비스", status: "🏪 openfranchise.kr", statusLabel: "오픈프차", links: project.OPEN_FRANCHISE.link ? [{ href: project.OPEN_FRANCHISE.link, label: "🌐 사이트 열기" }] : [] },
+  SHAPIC: { data: project.SHAPIC, subtitle: "데스크톱 이미지 최적화 앱", status: "📸 Open Source · GPL-3.0", statusLabel: "Shapic", links: project.SHAPIC.readme ? [{ href: project.SHAPIC.readme, label: "📂 GitHub 저장소" }] : [] },
+  FREE_LOGI: { data: project.FREE_LOGI, subtitle: "Logitech 마우스 버튼 매핑 앱", status: "🖱️ macOS 메뉴바 앱", statusLabel: "FreeLogi", links: project.FREE_LOGI.readme ? [{ href: project.FREE_LOGI.readme, label: "📂 GitHub 저장소" }] : [] },
+  KOREA_DEBT_CLOCK: { data: project.KOREA_DEBT_CLOCK, subtitle: "국가부채 실시간 대시보드", status: "💸 dashboard.lasbe.kr", statusLabel: "K-머니", links: project.KOREA_DEBT_CLOCK.link ? [{ href: project.KOREA_DEBT_CLOCK.link, label: "🌐 서비스 방문하기" }] : [] },
   FILM_MODE: { data: project.FILM_MODE, subtitle: "필름 카메라 앱", status: "📷 iOS · Android", statusLabel: "Film Mode", links: [] },
   COFFEE_GAME: { data: project.COFFEE_GAME, subtitle: "커피 내기 파티게임", status: "☕ game.lasbe.kr", statusLabel: "커피 게임", links: [{ href: project.COFFEE_GAME.link, label: "🌐 서비스 방문하기" }] },
 };
