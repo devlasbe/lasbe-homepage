@@ -30,6 +30,7 @@ export default function ProjectWindow({ projectKey }: ProjectWindowPropsType) {
           </div>
         </div>
         <div className="p-4 space-y-4">
+          {"cover" in data && <Image src={data.cover.src} alt={data.cover.alt} width={data.cover.width} height={data.cover.height} className="win95-sunken w-full h-auto" />}
           <section>
             <p className="font-bold text-system-body border-b border-gray-500 pb-0.5 mb-2">■ 서비스 소개</p>
             <p className="text-system-body leading-relaxed text-gray-700">{data.desc}</p>

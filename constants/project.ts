@@ -1,6 +1,7 @@
 export const project = {
   OPEN_FRANCHISE: {
     icon: "/open-franchise/icon.png",
+    cover: { src: "/projects/open-franchise/cover.jpg", alt: "노트북과 휴대폰, 태블릿에 표시된 오픈프차 홈과 차트 화면", width: 1200, height: 800 },
     title: "오픈프차",
     period: "2024.11~",
     desc: "창업 전에 프랜차이즈 본사 정보, 브랜드 매출, 가맹점 수, 인테리어 금액, 창업 비용을 확인할 수 있다. 오픈프차는 공정거래위원회의 가맹사업 정보공개서를 사용한다.",
@@ -32,6 +33,7 @@ export const project = {
   },
   SHAPIC: {
     icon: "/shapic/icon.png",
+    cover: { src: "/projects/shapic/cover.jpg", alt: "이미지 프리셋과 촬영 정보 프레임 설정이 표시된 Shapic 화면", width: 1200, height: 800 },
     title: "Shapic",
     period: "2025.04~",
     desc: "SNS용 이미지 최적화 데스크톱 앱이다. 33개 SNS 프리셋으로 이미지 크기와 형식을 빠르게 변환한다. 촬영 정보(EXIF)를 담은 프레임을 이미지에 씌울 수 있다.",
@@ -59,6 +61,7 @@ export const project = {
   },
   KOREA_DEBT_CLOCK: {
     icon: "/korea-debt-clock/icon.png",
+    cover: { src: "/projects/korea-debt-clock/cover.jpg", alt: "대한민국 국가부채 대시보드 대표 그래픽", width: 1200, height: 630 },
     title: "K-머니",
     period: "2026.07~",
     desc: "대한민국 국가부채(국가채무)가 실시간으로 늘어나는 모습을 보여주는 대시보드입니다. 연 1회 갱신되는 공식 통계를 초당 단위로 보간해 실시간 카운터로 시각화합니다.",
@@ -74,6 +77,7 @@ export const project = {
   },
   FREE_LOGI: {
     icon: "/free-logi/icon.png",
+    cover: { src: "/projects/free-logi/cover.jpg", alt: "FreeLogi 앱 아이콘과 마우스 버튼 매핑 설정 화면", width: 1200, height: 800 },
     title: "FreeLogi",
     period: "2026.10~",
     desc: "Logitech 마우스 버튼을 키보드 단축키로 매핑하는 macOS 메뉴바 앱이다. Logi Options+가 메모리를 많이 사용하는 문제와 오류로 버튼 매핑이 작동하지 않는 문제를 해결하기 위해 만들었다.",
@@ -90,6 +94,7 @@ export const project = {
   },
   FILM_MODE: {
     title: "Film Mode",
+    cover: { src: "/projects/film-mode/cover.jpg", alt: "카메라와 필름 카드 그래픽", width: 1200, height: 800 },
     period: "2026.10~",
     desc: "필름 시뮬레이션을 적용해 촬영하는 필름 카메라 앱이다. 필름을 고르면 뷰파인더에서 그 필름의 색과 입자를 실시간으로 미리 볼 수 있다.",
     subDesc: [
