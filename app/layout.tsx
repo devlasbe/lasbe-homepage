@@ -8,6 +8,8 @@ import { GoogleAnalytics } from '@next/third-parties/google'
 import Provider from '@/components/Provider'
 import { SEO, SEO_OPEN_GRAPH_BASE, SEO_TWITTER_BASE } from '@/constants/seo'
 import Desktop from '@/components/desktop/Desktop'
+import { PUBLIC_WINDOW_CONFIGS } from '@/constants/windowConfigs'
+import { profile } from '@/constants/profile'
 
 const nanumGothicCoding = Nanum_Gothic_Coding({
   subsets: ['latin'],
@@ -47,6 +49,9 @@ export const metadata: Metadata = {
     other: {
       'naver-site-verification': [SEO.NAVER_VERIFICATION]
     }
+  },
+  other: {
+    'google-adsense-account': 'ca-pub-5062353666072244'
   }
 }
 
@@ -60,6 +65,20 @@ export default function RootLayout({
       <body className={`${nanumGothicCoding.variable} font-main antialiased overflow-x-hidden text-neutral-900`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <Provider><Desktop />{children}</Provider>
+        {/* JS가 꺼져 있으면 부팅 화면이 계속 덮이므로, 같은 내용(프로필 요약 + 창 링크)을 그 위에 보여준다 */}
+        <noscript>
+          <div className="fixed inset-0 z-[10000] overflow-auto bg-gray-300 p-4 text-black">
+            <h1 className="text-system-heading font-bold">{profile.name} - {profile.title}</h1>
+            <p>{profile.introduction}</p>
+            <p>{profile.interests}</p>
+            <p>{profile.specialty} / {profile.status}</p>
+            <ul className="mt-4 list-disc pl-6">
+              {PUBLIC_WINDOW_CONFIGS.map((config) => (
+                <li key={config.id}><a className="underline" href={`/${config.id}`}>{config.label}</a> - {config.readmeDesc}</li>
+              ))}
+            </ul>
+          </div>
+        </noscript>
       </body>
       <GoogleAnalytics gaId={SEO.GA_MEASUREMENT_ID} />
     </html>
