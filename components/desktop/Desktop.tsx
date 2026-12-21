@@ -10,7 +10,7 @@ import { usePathname } from "next/navigation";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScreenSaver } from "@/hooks/useScreenSaver";
-import { useIconPositions } from "@/hooks/useIconPositions";
+import { getDefaultPosition, useIconPositions } from "@/hooks/useIconPositions";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useVisibleWindowConfigs } from "@/hooks/useVisibleWindowConfigs";
 import BootScreen from "./BootScreen";
@@ -38,6 +38,9 @@ const WARP_MOBILE_MS = 400;
 const iconNodeRefs: Record<string, RefObject<HTMLDivElement | null>> = Object.fromEntries(
   VISIBLE_WINDOW_CONFIGS.map((cfg) => [cfg.id, createRef<HTMLDivElement>()])
 );
+
+const PUBLIC_WINDOW_IDS = new Set(PUBLIC_WINDOW_CONFIGS.map((cfg) => cfg.id));
+const getIconHref = (id: string) => (PUBLIC_WINDOW_IDS.has(id) ? `/${id}` : undefined);
 
 function buildInitialWindows(pathname: string) {
   const id = pathname.split("/")[1];
@@ -189,6 +192,7 @@ function DesktopContent() {
             {visibleConfigs.map((cfg) => (
               <DesktopIcon
                 key={cfg.id}
+                href={getIconHref(cfg.id)}
                 icon={cfg.icon}
                 label={cfg.label}
                 onMenu={(x, y, element) => showIconMenu(cfg, x, y, element)}
@@ -199,6 +203,22 @@ function DesktopContent() {
             ))}
           </div>
         )}
+
+        {/* 서버 첫 렌더: 부팅 화면 아래에 기본 위치로 아이콘을 그려 서버 HTML에 담는다 (준비되면 아래 Draggable로 교체) */}
+        {!isMobile && !isReady && visibleConfigs.map((cfg, index) => {
+          const { x, y } = getDefaultPosition(index, DEFAULT_VIEWPORT.height);
+          return (
+            <div key={cfg.id} className="absolute" style={{ transform: `translate(${x}px,${y}px)` }}>
+              <DesktopIcon
+                href={getIconHref(cfg.id)}
+                icon={cfg.icon}
+                label={cfg.label}
+                onMenu={(menuX, menuY, element) => showIconMenu(cfg, menuX, menuY, element)}
+                onDoubleClick={(element) => openConfig(cfg, element)}
+              />
+            </div>
+          );
+        })}
 
         {/* 태블릿/데스크톱: 절대 좌표 + Draggable */}
         {!isMobile && isReady && (
@@ -228,6 +248,7 @@ function DesktopContent() {
                 >
                   <div ref={nodeRef} className="absolute">
                     <DesktopIcon
+                      href={getIconHref(cfg.id)}
                       icon={cfg.icon}
                       label={cfg.label}
                       onMenu={(x, y, element) => showIconMenu(cfg, x, y, element)}

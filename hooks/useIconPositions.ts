@@ -12,7 +12,7 @@ const TASKBAR_HEIGHT = 40;
 type PositionType = { x: number; y: number };
 type IconPositionMapType = Record<string, PositionType>;
 
-function getDefaultPosition(index: number, height: number): PositionType {
+export function getDefaultPosition(index: number, height: number): PositionType {
   const iconsPerColumn = Math.max(
     1,
     Math.floor((height - TASKBAR_HEIGHT - ICON_START_Y) / ICON_CELL_HEIGHT)

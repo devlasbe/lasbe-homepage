@@ -6,21 +6,25 @@ import { useLongPress } from "@/hooks/useLongPress";
 import type { ComponentType, SVGProps } from "react";
 
 type DesktopIconPropsType = {
+  href?: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   label: string;
   onDoubleClick: (element: HTMLElement) => void;
   onMenu: (x: number, y: number, element: HTMLElement) => void;
 };
 
-export default function DesktopIcon({ icon: IconComponent, label, onDoubleClick, onMenu }: DesktopIconPropsType) {
+export default function DesktopIcon({ href, icon: IconComponent, label, onDoubleClick, onMenu }: DesktopIconPropsType) {
   const [selected, setSelected] = useState(false);
   const longPress = useLongPress(onMenu);
 
-  const handleClick = () => {
+  // 링크는 크롤러용. 클릭은 창 열기 동작 그대로 두고 주소 이동만 막는다(새 탭 열기 조합키는 허용)
+  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    const isNewTabClick = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (href && !isNewTabClick) event.preventDefault();
     setSelected(true);
   };
 
-  const handleDoubleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+  const handleDoubleClick = (event: React.MouseEvent<HTMLElement>) => {
     setSelected(false);
     onDoubleClick(event.currentTarget);
   };
@@ -30,17 +34,20 @@ export default function DesktopIcon({ icon: IconComponent, label, onDoubleClick,
   };
 
   // 모바일: 단일 탭으로 바로 열기 (더블탭 불필요)
-  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+  const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
     if (longPress.onTouchEnd(e)) return;
     e.preventDefault();
     onDoubleClick(e.currentTarget);
   };
 
+  const Tag: React.ElementType = href ? "a" : "div";
   return (
-    <div
+    <Tag
+      href={href}
+      draggable={href ? false : undefined}
       className="flex flex-col items-center gap-0.5 w-20 md:w-24 cursor-pointer select-none"
       tabIndex={0}
-      role="button"
+      role={href ? undefined : "button"}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
@@ -73,6 +80,6 @@ export default function DesktopIcon({ icon: IconComponent, label, onDoubleClick,
       >
         {label}
       </span>
-    </div>
+    </Tag>
   );
 }
